@@ -119,6 +119,10 @@ def main():
     env = os.environ.copy()
     for key in ('PYTHONPATH', 'PYTHONHOME', 'TESSDATA_PREFIX'):
         env.pop(key, None)
+    # Use a canonical, dedicated temporary path: Windows hosted runners may otherwise
+    # supply an 8.3 alias that compares unequal to the resolved path in the race tests.
+    test_temp = work / 'test-temp'; test_temp.mkdir()
+    env['TEMP'] = env['TMP'] = env['TMPDIR'] = str(test_temp.resolve())
     env['PATH'] = str(java.parent) + os.pathsep + env['PATH']
     env['TCL_LIBRARY'] = str(payload / 'python' / 'tcl' / 'tcl8.6')
     env['TK_LIBRARY'] = str(payload / 'python' / 'tcl' / 'tk8.6')
