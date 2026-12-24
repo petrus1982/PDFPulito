@@ -1,0 +1,41 @@
+name: Publish verified PDFPulito 1.0.0 RC 1
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  publish:
+    if: github.repository == 'petrus1982/PDFPulito' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Validate release, checksums and publish as pre-release
+        run: |
+          python3 - <<'PY'
+          import json, os, subprocess
+          repo = 'petrus1982/PDFPulito'
+          release_id = 495972193
+          tag = 'v1.0.0-rc.1'
+          commit = '2d0bb3f423fedf0f068846a49ee2fa0efa146dcd'
+          expected = json.loads('''{"PDFPulito_1.0.0-rc.1_SHA256.txt":{"size":404,"digest":"sha256:4689fd107eca2f74a45513c1cb93c264c1ce9a3f4cb391508acbc6aa6ee3009b","state":"uploaded"},"PDFPulito_1.0.0_Dipendenze_Sorgenti.zip":{"size":199815192,"digest":"sha256:f3d4be4685bfddb398562c9854451b9823fea50401d241e76d5d6abf9c79a108","state":"uploaded"},"PDFPulito_1.0.0_Sorgenti.zip":{"size":104408145,"digest":"sha256:e2f7771d290596f9994e13461f2e5f1ec36c4a7c48fbc9331d40654c43ec488b","state":"uploaded"},"PDFPulito_1.0.0_Windows_Portable.zip":{"size":126898895,"digest":"sha256:1d232f019f8bbd92180f509489327842afedf53b78d9c2997183f6f5c2f9c32f","state":"uploaded"},"PDFPulito_1.0.0_Windows_Setup.exe":{"size":123085284,"digest":"sha256:6445819e6557b11adee747477a4e6dc04a369771e8b18551394585039682664a","state":"uploaded"}}''')
+          def get(path):
+              return json.loads(subprocess.check_output(['gh', 'api', path], text=True))
+          meta = get('repos/' + repo)
+          assert meta['visibility'] == 'public', 'Not a public repository'
+          release = get(f'repos/{repo}/releases/{release_id}')
+          assert release['name'] == 'PDFPulito 1.0.0 RC 1 — Pre-release'
+          assert release['draft'] and release['prerelease'] and release['tag_name'] in ('', tag)
+          actual = {a['name']: {k: a[k] for k in ('size', 'digest', 'state')} for a in release['assets']}
+          assert len(release['assets']) == 5 and actual == expected, 'Asset integrity check failed'
+          assert not any(t['name'] == tag for t in get(f'repos/{repo}/tags')), 'Tag already exists'
+          assert get(f'repos/{repo}/git/commits/{commit}')['sha'] == commit
+          body = release['body'].replace('Allegati previsti (da caricare e verificare prima della pubblicazione)', 'Allegati verificati (SHA-256)').replace('Il tag previsto è', 'Il tag è').replace('Verificare i cinque allegati e i quattro hash prima della pubblicazione.', 'Prima della pubblicazione, tutti e cinque gli allegati sono stati confrontati con i checksum SHA-256 attesi, con esito positivo.').replace('Non pubblicare questa bozza come release stabile.', 'Versione candidata, non stabile.')
+          payload = {'tag_name': tag, 'target_commitish': commit, 'draft': False, 'prerelease': True, 'make_latest': 'false', 'body': body}
+          published = json.loads(subprocess.check_output(['gh', 'api', '--method', 'PATCH', f'repos/{repo}/releases/{release_id}', '--input', '-'], input=json.dumps(payload), text=True))
+          assert not published['draft'] and published['prerelease'] and published['tag_name'] == tag
+          assert {a['name']: {k:a[k] for k in ('size','digest','state')} for a in published['assets']} == expected
+          assert get(f'repos/{repo}/git/ref/tags/{tag}')['object']['sha'] == commit
+          print('Pre-release published; all five asset digests verified:', published['html_url'])
+          PY
