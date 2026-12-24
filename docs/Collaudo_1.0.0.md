@@ -14,3 +14,8 @@ Partenza dall'archivio sorgente e dalla portable 0.9.0, entrambi verificati con 
 
 ## Limiti
 Non è stato possibile collaudare la nuova 1.0.0 su Windows nativo. Restano da testare installazione/aggiornamento/disinstallazione, launcher, OCR e PDF/A in ambiente Windows. Nessuna firma digitale Authenticode. La 1.0.0 è candidata al rilascio stabile dopo verifica Windows. I dati dei vecchi checkpoint non includevano SHA-256 dei blocchi, quindi al primo riavvio il controllo è strutturale e gli hash vengono registrati da quel momento. Dopo arresto anomalo può rimanere lock, checkpoint e file temporanei; non rimuoverli alla cieca. La disinstallazione elimina solo i file noti della release (anche se modificati), e directory vuote: non salvare file personali dentro l'installazione. Il rilevamento finestre aperte in installer è best-effort; chiudere ogni istanza. Nessun nuovo servizio o abbonamento.
+
+
+## Riscontro utente del 24 dicembre 2026
+
+Pietro Morena ha confermato in chat che ha testato il programma 1.0.0 e che funziona. Il riscontro integra le verifiche statiche dei pacchetti e la suite Linux; non sono documentati i singoli passaggi del collaudo manuale. La release viene predisposta come pre-release RC 1, non stabile.
