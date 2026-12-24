@@ -1,7 +1,9 @@
 """Desktop document center. Tk operations remain on the main thread."""
-import json,queue,threading,time,tkinter as tk
+import json,queue,threading,time
+from ui_i18n import tk
 from pathlib import Path
-from tkinter import ttk,filedialog,messagebox
+from ui_i18n import ttk,filedialog,messagebox
+from i18n import tr
 from PIL import ImageTk
 from engine import Settings,Cancelled
 from profiles import load_profile
@@ -43,7 +45,7 @@ class DocumentStudio(tk.Toplevel):
         self.clean_settings=Settings();self.vars={}
         head=tk.Frame(self,bg="#163448");head.pack(fill="x")
         tk.Label(head,text="Centro documenti",font=("Segoe UI",22,"bold"),bg="#163448",fg="white").pack(side="left",padx=18,pady=13)
-        tk.Label(head,text="PDFPulito 1.0.0 · Offline",font=("Segoe UI",10),bg="#163448",fg="#bde3de").pack(side="right",padx=18)
+        tk.Label(head,text="PDFPulito 1.1.0 · Offline",font=("Segoe UI",10),bg="#163448",fg="#bde3de").pack(side="right",padx=18)
         bottom=ttk.Frame(self,padding=10);bottom.pack(side="bottom",fill="x")
         self.status=tk.StringVar(value="Aggiungi i PDF o una cartella.");self.percent=tk.DoubleVar(value=0)
         ttk.Label(bottom,textvariable=self.status,wraplength=790).pack(anchor="w",fill="x")
@@ -209,16 +211,16 @@ class DocumentStudio(tk.Toplevel):
         self.run(lambda p,c:search_documents(paths,query,case_sensitive=case,**opts,progress=p,cancel=c),self.show_search)
     def show_search(self,r):
         self.search_result=r
-        for i,row in enumerate(r["rows"]):self.search_tree.insert("","end",iid=str(i),values=(Path(row["file"]).name,row["page"],row["matches"],row["source"]))
+        for i,row in enumerate(r["rows"]):self.search_tree.insert("","end",iid=str(i),values=(Path(row["file"]).name,row["page"],row["matches"],tr(row["source"])))
         self.status.set(summary_report(r))
-        if r["errors"]:self.set_text(self.search_detail,"File non elaborati:\n"+"\n".join(f"{Path(x['file']).name}: {x['error']}" for x in r["errors"][:20]))
+        if r["errors"]:self.set_text(self.search_detail,tr("File non elaborati:\n")+"\n".join(f"{Path(x['file']).name}: {tr(x['error'])}" for x in r["errors"][:20]))
         if r["truncated"]:self.status.set(self.status.get()+" · prime 10.000 pagine in elenco")
     def selected_hit(self):
         if self.search_result is None or not self.search_tree.selection():raise ValueError("Seleziona un risultato della ricerca.")
         return self.search_result["rows"][int(self.search_tree.selection()[0])]
     def show_snippet(self,event=None):
         if self.busy or not self.search_tree.selection() or self.search_result is None:return
-        row=self.selected_hit();self.set_text(self.search_detail,f"{row['file']} · pagina {row['page']}\n\n{row['snippet']}")
+        row=self.selected_hit();self.set_text(self.search_detail,tr(f"{row['file']} · pagina {row['page']}\n\n{row['snippet']}"))
     def preview_hit(self):
         row=self.selected_hit();path=row["file"];n=row["page"]
         def work(p,c):
@@ -251,16 +253,16 @@ class DocumentStudio(tk.Toplevel):
         self.run(lambda p,c:inventory(paths,sha256=h,include_metadata=m,progress=p,cancel=c),self.show_audit)
     def show_audit(self,result):
         self.inventory_result=result
-        for i,r in enumerate(result["rows"]):self.audit_tree.insert("","end",iid=str(i),values=(Path(r["file"]).name,r["status"],r.get("pages","—"),r.get("text_pages","—"),r.get("image_only_pages","—")))
+        for i,r in enumerate(result["rows"]):self.audit_tree.insert("","end",iid=str(i),values=(Path(r["file"]).name,tr(r["status"]),r.get("pages","—"),r.get("text_pages","—"),r.get("image_only_pages","—")))
         self.status.set(summary_report(result))
-        if result["duplicate_groups"]:self.set_text(self.audit_detail,"Duplicati esatti:\n"+"\n\n".join("\n".join(g) for g in result["duplicate_groups"][:10]))
+        if result["duplicate_groups"]:self.set_text(self.audit_detail,tr("Duplicati esatti:\n")+"\n\n".join("\n".join(g) for g in result["duplicate_groups"][:10]))
     def show_audit_detail(self,event=None):
         if self.busy or not self.audit_tree.selection() or self.inventory_result is None:return
         r=self.inventory_result["rows"][int(self.audit_tree.selection()[0])]
         labels={"file":"File","bytes":"Byte","status":"Stato","pages":"Pagine","formats":"Formati","portrait":"Verticali","landscape":"Orizzontali","square":"Quadrate","text_pages":"Con testo","image_only_pages":"Immagini senza testo","no_text_other_pages":"Altre senza testo","bookmarks":"Segnalibri","attachments":"Allegati","signature_fields":"Campi firma","xmp":"XMP","encrypted":"Cifrato","repaired":"Riparato in apertura","sha256":"SHA-256","metadata":"Metadati","error":"Errore"}
-        text="\n".join(f"{labels.get(k,k)}: {json.dumps(v,ensure_ascii=False) if isinstance(v,dict) else v}" for k,v in r.items())
+        text="\n".join(f"{tr(labels.get(k,k))}: {json.dumps(v,ensure_ascii=False) if isinstance(v,dict) else tr(v) if k in ('status','error') else v}" for k,v in r.items())
         groups=[g for g in self.inventory_result["duplicate_groups"] if r["file"] in g]
-        if groups:text+="\n\nDuplicati esatti:\n"+"\n".join(groups[0])
+        if groups:text+=tr("\n\nDuplicati esatti:\n")+"\n".join(groups[0])
         self.set_text(self.audit_detail,text)
     def build_catalog(self):
         f=self.scroll_tab("Metadati e segnalibri")
@@ -332,6 +334,6 @@ class DocumentStudio(tk.Toplevel):
     def show_batch(self,r):
         self.batch_result=r;self.status.set(summary_report(r))
         rows=[f"OK: {Path(x['source']).name} → {Path(x['output']).name}" for x in r["results"]]
-        rows.extend(f"ERRORE: {Path(x['source']).name}: {x['error']}" for x in r["errors"])
+        rows.extend(tr(f"ERRORE: {Path(x['source']).name}: {tr(x['error'])}") for x in r["errors"])
         self.set_text(self.batch_detail,"\n".join(rows))
         messagebox.showinfo("Elaborazione documenti",summary_report(r)+"\n\nIl rapporto è esportabile dalla scheda Coda di lavoro.",parent=self)

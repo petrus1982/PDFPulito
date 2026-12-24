@@ -1,5 +1,8 @@
-PDFPulito 1.0.0 • Pietro Morena
+PDFPulito 1.1.0 • Pietro Morena
 Software gratuito, offline, licenza GNU AGPL v3.
+
+## Lingua dell’interfaccia
+Usa Lingua / Language nella barra superiore. Italiano, English o Sistema (automatico); la preferenza viene salvata per l’utente Windows. Il cambio immediato riavvia l’interfaccia e azzera la coda non salvata. La lingua OCR è indipendente.
 
 ## 1. Pulire e restaurare scansioni
 Aggiungi i PDF o una cartella. Scegli un profilo, ad esempio Scansione standard, e controlla il confronto Originale / Dopo la pulizia con F5. Regola contrasto, nitidezza, fondo, ombre e bordi soltanto se necessario. Mantieni attiva la conservazione del testo digitale per evitare rasterizzazioni inutili.

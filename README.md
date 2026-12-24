@@ -4,11 +4,13 @@
 
 Progetto open source di Pietro Morena, pensato per Windows 10/11 a 64 bit. Gratuito, senza account e senza invio dei documenti a servizi online.
 
-> **Pre-release 1.0.0 (RC 1) pubblicata — scaricabile** — candidata al rilascio stabile. La build 1.0.0 è stata collaudata in ambiente Linux e i pacchetti Windows hanno superato le verifiche di integrità; il 24 dicembre 2026 Pietro Morena ha confermato il funzionamento della nuova build su Windows 11. I dettagli dei singoli test manuali non sono documentati. Gli eseguibili non sono ancora firmati digitalmente.
+> **PDFPulito 1.1.0 — Italiano / English**. Versione stabile dopo la prova positiva dell’autore su Windows 11 il 24 dicembre 2026. 248 test automatizzati superati, 15 test grafici non eseguiti per indisponibilità del display, nessun errore nelle prove eseguite. Eseguibili non ancora firmati digitalmente.
 
-![Interfaccia PDFPulito](docs/main_100.png)
+![Interfaccia PDFPulito (1.0.0)](docs/main_100.png)
 
 ## Funzionalità
+
+- Interfaccia italiana e inglese, lingua Windows automatica o scelta manuale memorizzata. Guide, diagnostica e installer bilingui. La lingua OCR resta indipendente da quella dell'interfaccia.
 
 - Pulizia delle scansioni, regolazione fondo/contrasto, nitidezza, riduzione ombre e puntinatura, rotazione automatica e manuale, raddrizzamento.
 - OCR integrato italiano e inglese, ricerca nei documenti e produzione di PDF con livello di testo.
@@ -20,23 +22,23 @@ Progetto open source di Pietro Morena, pensato per Windows 10/11 a 64 bit. Gratu
 
 ## Download
 
-La **[pre-release 1.0.0 RC 1](https://github.com/petrus1982/PDFPulito/releases/tag/v1.0.0-rc.1)** è stata pubblicata il 24 dicembre 2026. Tutti e cinque gli allegati sono disponibili; prima dell'uso, verificare gli SHA-256 con il file di controllo.
+La **[release stabile 1.1.0](https://github.com/petrus1982/PDFPulito/releases/tag/v1.1.0)** è la nuova versione bilingue. Verifica gli SHA-256 prima dell’uso. La [1.0.0 RC 1](https://github.com/petrus1982/PDFPulito/releases/tag/v1.0.0-rc.1) resta disponibile.
 
 - **Installabile Windows x64:** avvia il setup dopo aver verificato origine e SHA-256. Chiudi tutte le istanze del programma prima di aggiornare.
 - **Portable Windows x64:** estrai l'intero ZIP in una nuova cartella, quindi avvia PDFPulito.exe. Non spostare soltanto l'eseguibile.
 - **Sorgenti:** archivio completo della build, con componenti, istruzioni di compilazione e rapporto di collaudo. Non confondere gli ZIP automatici di GitHub con il pacchetto portable.
 - **Sorgenti integrativi delle dipendenze:** archivio dei sorgenti esatti MuPDF, Temurin, veraPDF e moduli Java identificati. Vedi [verifica delle dipendenze](docs/VERIFICA_DIPENDENZE_1.0.0.md).
-- **SHA-256:** file RC 1 di controllo dei quattro artefatti.
+- **SHA-256:** file di controllo dei quattro artefatti della 1.1.0.
 
-I binari non sono firmati Authenticode. Non aggirare blocchi di sicurezza aziendali. L'avviso di versione preliminare va rispettato: usa copie di documenti non riservati per i primi test.
+I binari non sono firmati Authenticode. Non aggirare blocchi di sicurezza aziendali. Usa copie di documenti non riservati per i primi test.
 
 ## Diagnostica
 
 Dalla schermata principale, premi **Diagnostica…**. Il test usa un documento sintetico, creato localmente. Controlla la scrittura temporanea, il motore PDF, i modelli OCR, il riconoscimento di testo italiano e inglese e, in modalità completa, PDF/A-2b con veraPDF.
 
-![Diagnostica offline](docs/diagnostics_100.png)
+![Diagnostica offline (1.0.0)](docs/diagnostics_100.png)
 
-Durante il collaudo della 1.0.0 sono stati superati 251 test distinti (suite motore e GUI Linux). Un test sintetico di 1.146.929.323 byte e 112 pagine ha verificato interruzione, checkpoint e ripresa senza modificare il sorgente: pulizia a 96 DPI, senza OCR; OCR reale verificato separatamente. Le istruzioni e i limiti sono nella [guida completa](docs/Manuale_1.0.0.md), nel [rapporto di collaudo](docs/Collaudo_1.0.0.md) e nella [guida rapida](GUIDA_RAPIDA.txt).
+La 1.1.0 ha superato 248 test automatizzati e le verifiche di integrità di tutti i 4.370 file di setup e portable; 15 prove GUI non sono state eseguite in ambiente automatizzato. L'autore ha confermato il funzionamento su Windows 11. Consulta il [rapporto di collaudo](COLLAUDO_110.md), il [manuale italiano](MANUALE_IT.md), l'[English manual](README_EN.md), la [guida rapida italiana](GUIDA_RAPIDA.txt) e la [English quick guide](GUIDA_RAPIDA_EN.txt).
 
 ## Compilazione e contributi
 
@@ -46,7 +48,7 @@ Prima di aprire una segnalazione leggi [CONTRIBUTING.md](CONTRIBUTING.md). Non p
 
 ## Code signing policy / Politica di firma digitale
 
-PDFPulito non è ancora firmato. La candidatura gratuita a SignPath Foundation per la firma del software open source è stata inviata il 24 dicembre 2026; è in attesa di valutazione. Consulta la [politica di firma digitale e privacy](docs/CODE_SIGNING.md) e la [compilazione Windows verificabile](.github/workflows/windows-build.yml). L'attuale RC 1 resta invariata.
+PDFPulito non è ancora firmato. La candidatura gratuita a SignPath Foundation per la firma del software open source è stata inviata il 24 dicembre 2026; è in attesa di valutazione. Consulta la [politica di firma digitale e privacy](docs/CODE_SIGNING.md) e la [compilazione Windows verificabile](.github/workflows/windows-build.yml). La precedente RC 1 resta invariata.
 
 ## Licenza
 
@@ -54,4 +56,4 @@ Il codice di PDFPulito è distribuito con **GNU Affero General Public License v3
 
 ## English summary
 
-PDFPulito is a free, offline Windows x64 PDF cleaning, OCR, organization and print-preparation tool. The author reported successful testing of the 1.0.0 release candidate on Windows 11. Both setup and portable archives are unsigned. Source code is available under GNU AGPL v3. Please test with non-sensitive sample files and report reproducible issues.
+PDFPulito is a free, offline Windows x64 PDF cleaning, OCR, organization and print-preparation tool. Version 1.1.0 includes Italian/English localization with language preference, bilingual documentation, diagnostics and installer. The author confirmed successful Windows 11 operation. Both setup and portable archives are unsigned. Source code is distributed under GNU AGPL v3. See the [English manual](README_EN.md) and [release downloads](https://github.com/petrus1982/PDFPulito/releases/tag/v1.1.0).

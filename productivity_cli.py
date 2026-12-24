@@ -7,7 +7,7 @@ from productivity import (input_paths,search_documents,extract_batch,inventory,s
     document_info,save_document,split_bookmarks,workflow_batch,Workflow)
 
 def main(argv=None):
-    p=argparse.ArgumentParser(description="PDFPulito 1.0.0 · Centro documenti offline")
+    p=argparse.ArgumentParser(description="PDFPulito 1.1.0 · Centro documenti offline")
     sub=p.add_subparsers(dest="command",required=True)
     for name in ("search","extract","inventory","workflow"):
         q=sub.add_parser(name);q.add_argument("input",nargs="+",help="PDF o cartelle");q.add_argument("--recursive",action="store_true");q.add_argument("--report")

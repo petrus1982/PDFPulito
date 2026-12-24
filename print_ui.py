@@ -1,8 +1,10 @@
 """Desktop professional-print workspace with exact-output sheet preview."""
 from dataclasses import fields,asdict
 from pathlib import Path
-import queue,threading,tkinter as tk
-from tkinter import ttk,filedialog,messagebox
+import queue,threading
+from ui_i18n import tk
+from ui_i18n import ttk,filedialog,messagebox,RangeEntry
+from i18n import tr
 from PIL import Image,ImageTk
 from engine import Cancelled
 from print_layout import PrintOptions,PRESETS,MODES,DUPLEX,POSITION,COLORS,PAPER,build_plan,preview,export
@@ -47,7 +49,7 @@ class PrintStudio(tk.Toplevel):
     def field(self,parent,label,key,values=None,width=18):
         row=ttk.Frame(parent);row.pack(fill="x",pady=2)
         ttk.Label(row,text=label).pack(side="left")
-        if values is None:e=ttk.Entry(row,textvariable=self.vars[key],width=width)
+        if values is None:e=(RangeEntry if key=="pages" else ttk.Entry)(row,textvariable=self.vars[key],width=width)
         else:e=ttk.Combobox(row,textvariable=self.vars[key],values=values,state="readonly",width=width)
         e.pack(side="right");self.controls.append(e);return e
     def check(self,parent,label,key):
@@ -56,7 +58,7 @@ class PrintStudio(tk.Toplevel):
     def build(self):
         head=tk.Frame(self,bg="#163448");head.pack(fill="x")
         tk.Label(head,text="Stampa professionale",bg="#163448",fg="white",font=("Segoe UI",22,"bold")).pack(side="left",padx=18,pady=11)
-        tk.Label(head,text="PDFPulito 1.0.0 · Offline",bg="#163448",fg="#bde3de",font=("Segoe UI",10)).pack(side="right",padx=18)
+        tk.Label(head,text="PDFPulito 1.1.0 · Offline",bg="#163448",fg="#bde3de",font=("Segoe UI",10)).pack(side="right",padx=18)
         body=ttk.Frame(self,padding=10);body.pack(fill="both",expand=True)
         left=ttk.Frame(body,width=426);left.pack(side="left",fill="y",padx=(0,12));left.pack_propagate(False)
         preset=ttk.Combobox(left,textvariable=self.preset,state="readonly",values=(*PRESETS,"Personalizzato"));preset.pack(fill="x",pady=(0,4));preset.bind("<<ComboboxSelected>>",self.apply_preset);self.controls.append(preset)

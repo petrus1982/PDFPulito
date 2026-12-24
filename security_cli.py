@@ -1,10 +1,10 @@
-"""CLI for 1.0.0. Passwords are prompted, never command-line arguments."""
+"""CLI for 1.1.0. Passwords are prompted, never command-line arguments."""
 import argparse,getpass,json
 from archive_security import archive_pdf,validate_pdfa,protect_pdf,decrypt_pdf,PERMISSIONS
 from compare_convert import compare_pdfs,pdf_to_images,images_to_pdf,save_comparison
 
 def main():
-    parser=argparse.ArgumentParser(description="PDFPulito 1.0.0 — Archivio e sicurezza")
+    parser=argparse.ArgumentParser(description="PDFPulito 1.1.0 — Archivio e sicurezza")
     sub=parser.add_subparsers(dest="command",required=True)
     for name in ("pdfa","protect","decrypt","compare","pdf-to-images","images-to-pdf","validate"):
         p=sub.add_parser(name);p.add_argument("source",nargs="+" if name=="images-to-pdf" else None)

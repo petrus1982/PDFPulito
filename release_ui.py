@@ -1,10 +1,11 @@
 """Guida e diagnostica desktop. Le finestre sono modali, senza processi concorrenti."""
 import queue
 import threading
-import tkinter as tk
-from tkinter import ttk, filedialog, messagebox
+from ui_i18n import tk
+from ui_i18n import ttk, filedialog, messagebox
 from pathlib import Path
 from version import VERSION
+from i18n import language, tr, diagnostic_report
 
 ROOT=Path(__file__).resolve().parent
 
@@ -31,7 +32,7 @@ class GuideDialog(Dialog):
         bar=ttk.Scrollbar(area,orient="vertical",command=view.yview);view.configure(yscrollcommand=bar.set)
         bar.pack(side="right",fill="y");view.pack(side="left",fill="both",expand=True)
         view.tag_configure("section",font=("Segoe UI",13,"bold"),foreground="#087f76",spacing1=11,spacing3=4)
-        guide=(ROOT/"GUIDA_RAPIDA.txt").read_text(encoding="utf-8")
+        guide=(ROOT/("GUIDA_RAPIDA_EN.txt" if language()=="en" else "GUIDA_RAPIDA.txt")).read_text(encoding="utf-8")
         for line in guide.splitlines():
             if line.startswith("## "):view.insert("end",line[3:]+"\n","section")
             else:view.insert("end",line+"\n")
@@ -97,7 +98,7 @@ class DiagnosticDialog(Dialog):
                     if event[0]=="done":
                         self.report=event[1]
                         for row in self.report["tests"]:
-                            self.tree.insert("","end",values=(row["test"],"OK" if row["status"]=="ok" else "Errore",row["detail"]))
+                            self.tree.insert("","end",values=(tr(row["test"]),"OK" if row["status"]=="ok" else tr("Errore"),tr(row["detail"])))
                         state=self.report["status"]
                         self.status.set({"ok":"Tutti i test selezionati superati.","errore":"Uno o più test non riusciti: controlla il rapporto.","interrotta":"Diagnostica interrotta."}[state])
                         self.save_button.configure(state="normal")
@@ -109,7 +110,7 @@ class DiagnosticDialog(Dialog):
         from diagnostics import save_diagnostic_report
         target=filedialog.asksaveasfilename(parent=self,defaultextension=".json",initialfile="PDFPulito_diagnostica.json",filetypes=[("Rapporto JSON","*.json")])
         if target:
-            try:save_diagnostic_report(self.report,target);self.status.set("Rapporto salvato.")
+            try:save_diagnostic_report(diagnostic_report(self.report),target);self.status.set("Rapporto salvato.")
             except Exception as exc:messagebox.showerror("Rapporto",str(exc),parent=self)
     def close(self):
         if self.busy:

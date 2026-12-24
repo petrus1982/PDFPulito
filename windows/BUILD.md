@@ -33,3 +33,11 @@ Creare l'archivio portable con ogni file del medesimo payload, sotto la director
 ## Build automatizzata Windows x64 (preparazione firma digitale)
 
 Il workflow `.github/workflows/windows-build.yml` esegue `windows/build_ci.py` su un runner Windows standard GitHub-hosted. Il codice applicativo viene compilato dalla revisione Git esatta; vengono scaricati soltanto input di versione e SHA-256 fissati. La build esegue test, diagnostica completa, compilazione NSIS, verifica della corrispondenza del payload e prova installazione/disinstallazione. Non carica artefatti, non firma e non pubblica release. Vedere `docs/CODE_SIGNING.md`; il risultato è verificabile nei log di Actions. La compilazione precedente in Linux resta documentata sopra.
+
+## Build 1.1.0
+Partire dalla portable 1.0.0 verificata con SHA-256
+1d232f019f8bbd92180f509489327842afedf53b78d9c2997183f6f5c2f9c32f.
+Riutilizzare integralmente runtime, modelli OCR, font, JAR e JRE, senza modifiche ai binari di terzi.
+Copiare tutti i moduli applicativi aggiornati, i18n.py, i18n_en.json, ui_i18n.py, README.md, README_EN.md e le due guide rapide. Conservare il launcher batch portable che usa il Python integrato (non quello per la build sorgente con venv).
+Compilare launcher.nsi con NSIS 3.11, rigenerare uninstall_payload.nsh dal payload esatto e compilare installer.nsi bilingue. Creare ZIP portable dalla medesima cartella.
+Eseguire verify_packages.py e i test in Italiano con PDFPULITO_LANGUAGE=it (su Windows: set PDFPULITO_LANGUAGE=it). I nuovi test di lingua usano anche English, il rilevamento automatico e profili precedenti. Il collaudo statico e Linux non sostituisce la prova su Windows.

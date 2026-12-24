@@ -5,7 +5,7 @@ from organizer import catalog,export,split_every,split_targets,find_duplicates
 from engine import parse_ranges,Cancelled
 
 def main(argv=None):
-    p=argparse.ArgumentParser(description="PDFPulito 1.0.0 — organizza PDF senza rasterizzazione.")
+    p=argparse.ArgumentParser(description="PDFPulito 1.1.0 — organizza PDF senza rasterizzazione.")
     sub=p.add_subparsers(dest="command",required=True)
     merge=sub.add_parser("unisci",help="Unisci documenti nell'ordine indicato")
     merge.add_argument("output");merge.add_argument("input",nargs="+")

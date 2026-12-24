@@ -29,7 +29,7 @@ ASSETS = {
     'validator/cli-1.30.4.jar': '61f833f6766ca277784fe70b2048161b2ca65ee0de2f3ba092b822ba883c63ac',
 }
 # Explicit application allowlist: do not copy any old executable or arbitrary archive code.
-APP_FILES = '''app.py archive_security.py bootstrap.py cli.py compare_convert.py diagnostics.py engine.py optimize.py optimize_cli.py optimize_ui.py organizer.py organizer_cli.py organizer_ui.py print_cli.py print_layout.py print_ui.py productivity.py productivity_cli.py productivity_ui.py profiles.py release_ui.py restoration.py security_cli.py security_ui.py version.py Diagnostica_PDFPulito.bat GUIDA_RAPIDA.txt README.md LICENSE THIRD_PARTY.md requirements.txt'''.split()
+APP_FILES = '''app.py archive_security.py bootstrap.py cli.py compare_convert.py diagnostics.py engine.py optimize.py optimize_cli.py optimize_ui.py organizer.py organizer_cli.py organizer_ui.py print_cli.py print_layout.py print_ui.py productivity.py productivity_cli.py productivity_ui.py profiles.py release_ui.py restoration.py security_cli.py security_ui.py version.py i18n.py i18n_en.json ui_i18n.py Diagnostica_PDFPulito.bat GUIDA_RAPIDA.txt GUIDA_RAPIDA_EN.txt README_EN.md COLLAUDO_110.md LICENSE THIRD_PARTY.md requirements.txt'''.split()
 
 
 def digest(path):
@@ -107,6 +107,7 @@ def main():
     extract_assets(paths['source.zip'], ROOT)
     for name in APP_FILES:
         shutil.copy2(ROOT / name, payload / name)
+    shutil.copy2(ROOT / 'MANUALE_IT.md', payload / 'README.md')
     for folder in ('assets', 'tessdata', 'validator'):
         shutil.copytree(ROOT / folder, payload / folder)
     with tarfile.open(paths['python.tar.gz']) as t:
@@ -127,6 +128,7 @@ def main():
     env['TCL_LIBRARY'] = str(payload / 'python' / 'tcl' / 'tcl8.6')
     env['TK_LIBRARY'] = str(payload / 'python' / 'tcl' / 'tk8.6')
     env['PYTHONDONTWRITEBYTECODE'] = '1'
+    env['PDFPULITO_LANGUAGE'] = 'it'
     run([py, '-I', '-B', '-m', 'pip', '--isolated', '--disable-pip-version-check', 'install', '--no-index', '--no-deps', '--no-compile', *[p for n,p in paths.items() if n.endswith('.whl')]], env=env)
     run([py, '--version'], env=env)
     run([java, '-version'], env=env)
@@ -138,9 +140,9 @@ def main():
     windows = ROOT / 'windows'
     run([nsis, '/INPUTCHARSET', 'UTF8', '/DOUTPUT=' + str(payload / 'PDFPulito.exe'), 'launcher.nsi'], cwd=windows)
     run([sys.executable, windows / 'uninstall_manifest.py', payload, windows / 'uninstall_payload.nsh'])
-    setup = output / 'PDFPulito_1.0.0_Windows_Setup_unsigned.exe'
+    setup = output / 'PDFPulito_1.1.0_Windows_Setup_unsigned.exe'
     run([nsis, '/INPUTCHARSET', 'UTF8', '/DPAYLOAD=' + str(payload), '/DOUTPUT=' + str(setup), 'installer.nsi'], cwd=windows)
-    portable = output / 'PDFPulito_1.0.0_Windows_Portable_unsigned.zip'
+    portable = output / 'PDFPulito_1.1.0_Windows_Portable_unsigned.zip'
     with zipfile.ZipFile(portable, 'w', compression=zipfile.ZIP_DEFLATED, compresslevel=6) as z:
         for p in sorted(payload.rglob('*')):
             if p.is_file():

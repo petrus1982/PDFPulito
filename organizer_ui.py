@@ -3,8 +3,9 @@ from __future__ import annotations
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 import io, queue, threading
-import tkinter as tk
-from tkinter import ttk,filedialog,messagebox,simpledialog
+from ui_i18n import tk
+from ui_i18n import ttk,filedialog,messagebox,simpledialog
+from i18n import tr
 from PIL import Image,ImageTk
 from engine import parse_ranges,Cancelled
 from organizer import (PageCollection,catalog,thumbnails,find_duplicates,export,
@@ -32,7 +33,7 @@ class Organizer(tk.Toplevel):
     def build(self):
         head=tk.Frame(self,bg="#163448");head.pack(fill="x")
         tk.Label(head,text="Organizza pagine",bg="#163448",fg="white",font=("Segoe UI",22,"bold")).pack(side="left",padx=18,pady=13)
-        tk.Label(head,text="PDFPulito 1.0.0 · Offline",bg="#163448",fg="#bde3de",font=("Segoe UI",10)).pack(side="right",padx=18)
+        tk.Label(head,text="PDFPulito 1.1.0 · Offline",bg="#163448",fg="#bde3de",font=("Segoe UI",10)).pack(side="right",padx=18)
         main=ttk.Frame(self,padding=12);main.pack(fill="both",expand=True)
         actions=ttk.Frame(main);actions.pack(fill="x")
         self.button(actions,"Aggiungi PDF",self.add)
@@ -103,7 +104,7 @@ class Organizer(tk.Toplevel):
         portion=self.model.pages[self.start_index:self.start_index+self.PAGE_SIZE]
         for local,ref in enumerate(portion):
             i=self.start_index+local;mark,tag=group_map.get(i,("",""))
-            self.tree.insert("","end",iid=str(i),text="…",values=(i+1,ref.source.path.name,ref.index+1,mark),tags=(tag,) if tag else ())
+            self.tree.insert("","end",iid=str(i),text="…",values=(i+1,ref.source.path.name,ref.index+1,tr(mark)),tags=(tag,) if tag else ())
         visible=[str(i) for i in self.model.selected if self.start_index<=i<self.start_index+len(portion)]
         if visible:self.tree.selection_set(visible)
         if old_start==self.start_index:self.tree.yview_moveto(old_y)

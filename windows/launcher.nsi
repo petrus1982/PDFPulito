@@ -5,21 +5,21 @@ Icon "..\assets\logo.ico"
 RequestExecutionLevel user
 SilentInstall silent
 AutoCloseWindow true
-VIProductVersion "1.0.0.0"
+VIProductVersion "1.1.0.0"
 VIAddVersionKey /LANG=1033 "ProductName" "PDFPulito"
 VIAddVersionKey /LANG=1033 "LegalCopyright" "PDFPulito - Pietro Morena"
-VIAddVersionKey /LANG=1033 "FileDescription" "PDFPulito - avviatore"
-VIAddVersionKey /LANG=1033 "FileVersion" "1.0.0"
+VIAddVersionKey /LANG=1033 "FileDescription" "PDFPulito launcher"
+VIAddVersionKey /LANG=1033 "FileVersion" "1.1.0"
 Section
   SetOutPath "$EXEDIR"
   IfFileExists "$EXEDIR\python\pythonw.exe" +3 0
-  MessageBox MB_ICONSTOP "Runtime assente. Estrai tutta la cartella PDFPulito, non solo il programma."
+  MessageBox MB_ICONSTOP "Missing runtime. Extract the entire PDFPulito folder, not only the executable.$\r$\nRuntime assente. Estrai tutta la cartella PDFPulito, non solo il programma."
   Quit
   IfFileExists "$EXEDIR\app.py" +3 0
-  MessageBox MB_ICONSTOP "File del programma assenti. Estrai nuovamente il pacchetto completo."
+  MessageBox MB_ICONSTOP "Program files missing. Extract the complete package again.$\r$\nFile del programma assenti. Estrai nuovamente il pacchetto completo."
   Quit
   ClearErrors
   Exec '"$EXEDIR\python\pythonw.exe" -I -B "$EXEDIR\bootstrap.py"'
   IfErrors 0 +2
-  MessageBox MB_ICONSTOP "Impossibile avviare PDFPulito."
+  MessageBox MB_ICONSTOP "Unable to start PDFPulito. / Impossibile avviare PDFPulito."
 SectionEnd

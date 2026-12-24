@@ -163,7 +163,7 @@ def _add_pdfa_metadata(doc):
     # output intent. Pillow/LittleCMS creates the sRGB profile locally.
     now=datetime.now(timezone.utc);iso=now.strftime("%Y-%m-%dT%H:%M:%SZ")
     dt=now.strftime("D:%Y%m%d%H%M%S+00'00'")
-    producer="PDFPulito 1.0.0"
+    producer="PDFPulito 1.1.0"
     doc.set_metadata({"producer":producer,"creator":producer,"creationDate":dt,"modDate":dt})
     xmp=f'''<?xpacket begin="\ufeff" id="W5M0MpCehiHzreSzNTczkc9d"?>
 <x:xmpmeta xmlns:x="adobe:ns:meta/">

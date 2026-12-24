@@ -6,7 +6,7 @@ from optimize import Options,PRESETS,discover,plan_batch,run_batch
 from profiles import load_profile
 
 def main(argv=None):
-    p=argparse.ArgumentParser(description="PDFPulito 1.0.0 · Ottimizzazione batch offline")
+    p=argparse.ArgumentParser(description="PDFPulito 1.1.0 · Ottimizzazione batch offline")
     p.add_argument("input",nargs="+",help="PDF o cartelle")
     p.add_argument("-o","--output",required=True,help="Cartella di destinazione esistente")
     p.add_argument("--recursive",action="store_true",help="Includi sottocartelle")

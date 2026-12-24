@@ -10,8 +10,8 @@ if sys.platform=="win32":
         os.environ["TCL_LIBRARY"]=str(tcl/"tcl8.6")
         os.environ["TK_LIBRARY"]=str(tcl/"tk8.6")
 try:
-    from app import App
-    App().mainloop()
+    from app import run_app
+    run_app()
 except Exception:
     details=traceback.format_exc()
     try:
@@ -20,6 +20,10 @@ except Exception:
     except OSError: log=None
     if sys.platform=="win32":
         import ctypes
-        ctypes.windll.user32.MessageBoxW(None,"Errore di avvio di PDFPulito.\n"+(f"Registro: {log}" if log else details[-800:]),"PDFPulito",0x10)
+        try:
+            from i18n import tr
+            message=tr("Errore di avvio di PDFPulito.\n")+(tr(f"Registro: {log}") if log else details[-800:])
+        except Exception: message="PDFPulito startup error / Errore di avvio.\n"+(str(log) if log else details[-800:])
+        ctypes.windll.user32.MessageBoxW(None,message,"PDFPulito",0x10)
         raise SystemExit(1)
     else: raise

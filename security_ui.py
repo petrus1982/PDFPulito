@@ -1,7 +1,9 @@
 """PDF/A, privacy, comparison and image conversion studio for PDFPulito."""
-import json,queue,threading,tkinter as tk
+import json,queue,threading
+from ui_i18n import tk
 from pathlib import Path
-from tkinter import ttk,filedialog,messagebox
+from ui_i18n import ttk,filedialog,messagebox,RangeEntry
+from i18n import tr
 from PIL import Image,ImageTk
 from engine import Cancelled
 from archive_security import (archive_pdf,validate_pdfa,inspect_input,protect_pdf,decrypt_pdf,
@@ -20,7 +22,7 @@ class SecurityStudio(tk.Toplevel):
         self.image_paths=[]
         head=tk.Frame(self,bg="#163448");head.pack(fill="x")
         tk.Label(head,text="Archivio, sicurezza e conversioni",bg="#163448",fg="white",font=("Segoe UI",22,"bold")).pack(side="left",padx=18,pady=13)
-        tk.Label(head,text="PDFPulito 1.0.0 · Offline",bg="#163448",fg="#bde3de",font=("Segoe UI",10)).pack(side="right",padx=18)
+        tk.Label(head,text="PDFPulito 1.1.0 · Offline",bg="#163448",fg="#bde3de",font=("Segoe UI",10)).pack(side="right",padx=18)
         bottom=ttk.Frame(self,padding=10);bottom.pack(side="bottom",fill="x")
         self.status=tk.StringVar(value="Seleziona uno strumento.");self.percent=tk.DoubleVar(value=0)
         ttk.Label(bottom,textvariable=self.status,wraplength=790).pack(anchor="w",fill="x")
@@ -48,7 +50,7 @@ class SecurityStudio(tk.Toplevel):
         v=self.var(k,value)
         if choices:
             e=ttk.Combobox(line,textvariable=v,values=choices,state="readonly",width=width)
-        else:e=ttk.Entry(line,textvariable=v,show="*" if secret else "",width=width)
+        else:e=(RangeEntry if k=="a_pages" else ttk.Entry)(line,textvariable=v,show="*" if secret else "",width=width)
         e.pack(side="left",fill="x",expand=True);self.controls.append(e);return e
     def file(self,parent,label,k,start="",folder=False,save=False):
         line=ttk.Frame(parent);line.pack(fill="x",pady=4)
@@ -116,7 +118,7 @@ class SecurityStudio(tk.Toplevel):
             label=labels.get(k,k)
             if isinstance(v,bool):v="Sì" if v else "No"
             elif isinstance(v,list):v="\n".join(map(str,v)) or "Nessuna"
-            text.append(f"{label}: {v}")
+            text.append(f"{tr(label)}: {tr(str(v)) if isinstance(v,str) else v}")
         messagebox.showinfo("Risultato","\n".join(text),parent=self)
     def destroy(self):
         for attr in ("_poll_job",):
@@ -297,7 +299,7 @@ class SecurityStudio(tk.Toplevel):
         self.compare_result=r
         for row in r["rows"]:
             val=lambda k:"—" if row[k] is None else ("Sì" if row[k] else "No")
-            self.tree.insert("", "end",iid=str(row["page"]),values=(row["page"],row["status"],row["different_pixels_pct"] if row["different_pixels_pct"] is not None else "—",val("text_changed"),val("size_changed")))
+            self.tree.insert("", "end",iid=str(row["page"]),values=(row["page"],tr(row["status"]),row["different_pixels_pct"] if row["different_pixels_pct"] is not None else "—",tr(val("text_changed")),tr(val("size_changed"))))
         self.status.set(f"A: {r['pages_a']} pagine · B: {r['pages_b']} pagine · {r['different_pages']} diverse")
     def preview_compare(self):
         if not self.compare_result or not self.tree.selection():raise ValueError("Esegui il confronto e seleziona una pagina presente in entrambi i PDF.")

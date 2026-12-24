@@ -1,13 +1,15 @@
 """PDFPulito desktop interface, Italian."""
 import dataclasses, queue, threading, time
 from pathlib import Path
-import tkinter as tk
-from tkinter import ttk, filedialog, messagebox, simpledialog
+from ui_i18n import tk
+from ui_i18n import ttk, filedialog, messagebox, simpledialog
 from PIL import Image, ImageTk
 import pymupdf as pdf
 from engine import Settings, PagePlan, process, preview, Cancelled, is_encrypted_pdf
 
 from version import VERSION
+from i18n import (tr, language, load_preference, save_preference, resolve_language,
+                  initialize_language, normalize_range, range_display)
 ASSETS=Path(__file__).resolve().parent/"assets"
 class PagePlanDialog(simpledialog.Dialog):
     def __init__(self,parent,plan,total):
@@ -17,7 +19,7 @@ class PagePlanDialog(simpledialog.Dialog):
         ttk.Label(master,text=f"Documento: {self.total} pagine",font=("Segoe UI",11,"bold")).pack(anchor="w",pady=(0,8))
         ttk.Label(master,text="Pagine da pulire (tutte, nessuna, oppure 1,3-5):").pack(anchor="w")
         self.clean=ttk.Entry(master,width=40)
-        self.clean.insert(0,self.plan.clean); self.clean.pack(fill="x",pady=(2,9))
+        self.clean.insert(0,range_display(self.plan.clean)); self.clean.pack(fill="x",pady=(2,9))
         ttk.Label(master,text="Pagine da eliminare (lascia vuoto per nessuna):").pack(anchor="w")
         self.delete=ttk.Entry(master,width=40)
         self.delete.insert(0,self.plan.delete); self.delete.pack(fill="x",pady=(2,9))
@@ -28,16 +30,29 @@ class PagePlanDialog(simpledialog.Dialog):
         return self.clean
     def validate(self):
         try:
-            self.plan=PagePlan(self.clean.get().strip() or "tutte",self.delete.get().strip(),self.rotations.get().strip())
+            self.plan=PagePlan(normalize_range(self.clean.get().strip() or "tutte"),normalize_range(self.delete.get().strip()),self.rotations.get().strip())
             self.plan.resolve(self.total)
             return True
         except ValueError as e:
             messagebox.showerror("Selezione pagine",str(e),parent=self); return False
     def apply(self): self.result=self.plan
 
+class LanguageDialog(simpledialog.Dialog):
+    def __init__(self,parent,current):
+        self.current=current
+        super().__init__(parent,title="Lingua / Language")
+    def body(self,master):
+        ttk.Label(master,text="Cambia lingua dell’interfaccia. La lingua OCR resta indipendente.",wraplength=390).pack(anchor="w",pady=(4,12))
+        self.choice=tk.StringVar(master=master,value=self.current)
+        for key,label in (("auto","Sistema (automatico)"),("it","Italiano"),("en","English")):
+            ttk.Radiobutton(master,text=label,value=key,variable=self.choice).pack(anchor="w",pady=4)
+        return None
+    def apply(self):self.result=self.choice.get()
+
 class App(tk.Tk):
     def __init__(self):
         super().__init__()
+        self.restart_language=None
         self.title("PDFPulito • "+VERSION)
         self.geometry("1280x820"); self.minsize(980,670)
         self.configure(bg="#edf1f5")
@@ -80,6 +95,7 @@ class App(tk.Tk):
         tk.Label(head,text="PDFPulito",font=("Segoe UI",24,"bold"),bg="#163448",fg="white").pack(side="left",padx=(0,22))
         tk.Label(head,text="Pulizia, restauro e ottimizzazione PDF",font=("Segoe UI",11),bg="#163448",fg="#c7dce5").pack(side="left")
         tk.Label(head,text="v"+VERSION+"  •  Offline",font=("Segoe UI",10),bg="#163448",fg="#a6e3db").pack(side="right",padx=22)
+        self.btn(head,"Lingua / Language",self.choose_language).pack(side="right",padx=(8,0))
         body=ttk.Frame(self,padding=14); body.pack(fill="both",expand=True)
         sidebar=ttk.Frame(body,width=360); sidebar.pack(side="left",fill="y",padx=(0,15)); sidebar.pack_propagate(False)
         # Scrollable sidebar fits smaller screens.
@@ -224,6 +240,23 @@ class App(tk.Tk):
         self.stop_button.pack(side="right",padx=8)
         self.btn(actions,"Guida (F1)",self.instructions).pack(side="left")
         self.btn(actions,"Diagnostica…",self.diagnostics).pack(side="left",padx=6)
+
+    def choose_language(self):
+        if self.busy or self.preview_busy:return
+        dialog=LanguageDialog(self,load_preference())
+        if dialog.result is None:return
+        chosen=dialog.result
+        try:save_preference(chosen)
+        except OSError as exc:
+            messagebox.showerror("Lingua interfaccia",f"Impossibile salvare la lingua: {exc}",parent=self)
+            return
+        if resolve_language(chosen)==language():
+            self.status.set("Lingua salvata. Riavvia PDFPulito per applicarla.")
+            return
+        if messagebox.askyesno("Lingua interfaccia","Applicare subito la nuova lingua? La coda e le impostazioni non salvate verranno azzerate. I file non saranno modificati.",parent=self):
+            self.restart_language=chosen
+            self.destroy()
+        else:self.status.set("Lingua salvata. Riavvia PDFPulito per applicarla.")
 
     def btn(self,parent,text,command):
         b=ttk.Button(parent,text=text,command=command); self.controls.append(b); return b
@@ -602,4 +635,12 @@ class App(tk.Tk):
                 self.stop.set(); self.status.set("Salvataggio dell’avanzamento in corso…")
         else: self.destroy()
 
-if __name__=="__main__": App().mainloop()
+def run_app():
+    initialize_language()
+    while True:
+        app=App()
+        app.mainloop()
+        if app.restart_language is None:break
+        initialize_language(app.restart_language)
+
+if __name__=="__main__": run_app()

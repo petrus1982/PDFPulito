@@ -113,13 +113,16 @@ def save_diagnostic_report(report,path):
         raise
 
 def main():
-    parser=argparse.ArgumentParser(description=f"PDFPulito {VERSION}: autodiagnosi offline su dati sintetici")
-    parser.add_argument("--rapida",action="store_true",help="Non eseguire il test Java/veraPDF.")
-    parser.add_argument("--report",help="Salva in un nuovo JSON.")
+    from i18n import initialize_language, tr, diagnostic_report
+    initialize_language()
+    parser=argparse.ArgumentParser(description=tr(f"PDFPulito {VERSION}: autodiagnosi offline su dati sintetici"))
+    parser.add_argument("--rapida","--quick",action="store_true",help=tr("Non eseguire il test Java/veraPDF."))
+    parser.add_argument("--report",help=tr("Salva in un nuovo JSON."))
     args=parser.parse_args()
     result=run_diagnostics(full=not args.rapida)
-    if args.report:save_diagnostic_report(result,args.report)
-    print(json.dumps(result,ensure_ascii=False,indent=2))
+    localized=diagnostic_report(result)
+    if args.report:save_diagnostic_report(localized,args.report)
+    print(json.dumps(localized,ensure_ascii=False,indent=2))
     return 0 if result["status"]=="ok" else 1
 
 if __name__=="__main__": raise SystemExit(main())

@@ -5,7 +5,7 @@ from print_layout import PrintOptions,PRESETS,build_plan,export
 from profiles import load_profile
 
 def main(argv=None):
-    p=argparse.ArgumentParser(description="PDFPulito 1.0.0 · Stampa professionale offline")
+    p=argparse.ArgumentParser(description="PDFPulito 1.1.0 · Stampa professionale offline")
     p.add_argument("input",nargs="+",help="PDF in ordine di composizione")
     p.add_argument("-o","--output",required=True,help="Nuovo PDF destinazione")
     g=p.add_mutually_exclusive_group()

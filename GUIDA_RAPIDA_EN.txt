@@ -1,0 +1,41 @@
+PDFPulito 1.1.0 • Pietro Morena
+Free, offline software, licensed under GNU AGPL v3.
+
+## Interface language
+Use Lingua / Language in the top bar. Choose Italiano, English or System (automatic). Your preference is saved per Windows user. Applying immediately restarts the interface and clears unsaved queue/settings. OCR language is independent.
+
+## 1. Clean and restore scans
+Add PDFs or a folder. Choose a profile such as Standard scan and check Original / After cleaning with F5. Adjust contrast, sharpness, background, shadows and borders only when needed. Keep digital text preservation enabled to avoid unnecessary rasterization.
+Select pages to clean or delete. For skewed pages use Straighten; for rotated pages use Automatic rotation or the 90°/180° buttons. Keep 0° overrides automatic rotation for the current page.
+Choose a destination and start. Results have the _pulito suffix and never overwrite the source. Always check stamps, visible signatures, photographs and annotations before using filters.
+
+## 2. OCR and search
+Enable built-in OCR to make processed pages searchable (Italian, English or both). Recognition is not infallible; check text and numbers.
+Document center supports literal search across files, optional OCR on pages without text, TXT extraction, inventory, SHA-256 duplicates, descriptive metadata and bookmark editing, split by bookmarks, and a job queue.
+Search OCR does not reread images on pages already containing text. Duplicates are not removed automatically.
+
+## 3. Organize and compress
+Organize pages: merge, reorder, extract, split and compare duplicate pages. Check selections before removing.
+Optimize PDF: lossless compression or JPEG with adjustable quality and DPI; automatic/manual cropping and page size. Lossy compression may degrade images. Cropping is NOT secure content deletion.
+
+## 4. Professional printing
+Create multi-up sheets, cards, paired duplex, booklets, cut-and-stack layouts, numbering, watermarks, stamps and a logo. Check preview, margins, sizes and flip edge.
+Print the resulting PDF at 100%, without imposition in the driver. Before printing many copies, make a physical test print.
+
+## 5. Archive and security
+PDF/A-2b: the program reconstructs pages as images and validates with veraPDF; optional OCR may be added. It does not preserve signatures, forms or original vector structure.
+Password: AES-256 with distinct owner and open passwords. No password recovery is provided. Access protected PDFs only if authorized.
+Redaction: select and visually verify every sensitive area, then export a new rasterized copy. Cropping or removing metadata is not anonymization.
+Comparison: compares pages at the same position and reports differences, not digital identity.
+Conversions: PDF ↔ PNG/JPEG/TIFF images.
+
+## 6. Stop, resume and disk space
+Select Stop and save progress in the main window, then wait for the final message. Resume with the same sources, profile, selections and destination.
+The checkpoint is in the hidden .NAME_pulito.pdf.pdfpulito folder next to the output. Do not edit chunks or state.json: version 1.1 verifies checkpoint structure and integrity; 0.9 checkpoints are checked before resume.
+A lock file may remain after an abnormal termination. If PID/process cannot be verified, do not delete it: retain the checkpoint and choose a new destination. Other tools generally retain only completed results.
+Allow sufficient free space for intermediate files, results and sources. Do not save documents in the installation folder.
+
+## 7. Diagnostics and support
+Click Diagnostics… to test PDF processing, Italian and English OCR and, in full mode, PDF/A-2b with veraPDF on your PC. Only synthetic test data is used; no personal documents are opened. If needed, export a diagnostic JSON and inspect it before sharing.
+The installer and executable are unsigned. Verify origin and SHA-256. Do not bypass corporate security restrictions. For portable use, extract the ENTIRE folder, not only the EXE.
+The full English manual, limitations and CLI examples are included in README_EN.md. No account or paid service is required.

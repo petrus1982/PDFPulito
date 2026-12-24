@@ -2,8 +2,9 @@
 from dataclasses import fields,asdict
 from pathlib import Path
 import queue, threading
-import tkinter as tk
-from tkinter import ttk,filedialog,messagebox
+from ui_i18n import tk
+from ui_i18n import ttk,filedialog,messagebox,RangeEntry
+from i18n import tr
 from PIL import Image,ImageTk
 from optimize import Options,PRESETS,PAPER,discover,plan_batch,preview,run_batch
 from profiles import load_profile,save_profile
@@ -46,7 +47,7 @@ class Optimizer(tk.Toplevel):
     def entry(self,parent,label,key,values=None,width=13):
         row=ttk.Frame(parent);row.pack(fill="x",pady=2)
         ttk.Label(row,text=label).pack(side="left")
-        if values is None:e=ttk.Entry(row,textvariable=self.vars[key],width=width)
+        if values is None:e=(RangeEntry if key=="pages" else ttk.Entry)(row,textvariable=self.vars[key],width=width)
         else:e=ttk.Combobox(row,textvariable=self.vars[key],values=values,state="readonly",width=width)
         e.pack(side="right",fill="x");self.controls.append(e);return e
     def section(self,parent,text):
@@ -54,7 +55,7 @@ class Optimizer(tk.Toplevel):
     def build(self):
         head=tk.Frame(self,bg="#163448");head.pack(fill="x")
         tk.Label(head,text="Ottimizza PDF",bg="#163448",fg="white",font=("Segoe UI",22,"bold")).pack(side="left",padx=18,pady=11)
-        tk.Label(head,text="PDFPulito 1.0.0 · Offline",bg="#163448",fg="#bde3de",font=("Segoe UI",10)).pack(side="right",padx=18)
+        tk.Label(head,text="PDFPulito 1.1.0 · Offline",bg="#163448",fg="#bde3de",font=("Segoe UI",10)).pack(side="right",padx=18)
         main=ttk.Frame(self,padding=10);main.pack(fill="both",expand=True)
         sidebar=ttk.Frame(main,width=360);sidebar.pack(side="left",fill="y",padx=(0,10));sidebar.pack_propagate(False)
         sc=ttk.Scrollbar(sidebar,orient="vertical");sc.pack(side="right",fill="y")
@@ -240,7 +241,7 @@ class Optimizer(tk.Toplevel):
             except Exception as e:self.events.put(("error",kind,str(e)))
         self.thread=threading.Thread(target=worker,daemon=True);self.thread.start()
     def log_line(self,line):
-        self.log.config(state="normal");self.log.insert("end",line+"\n");self.log.see("end");self.log.config(state="disabled")
+        self.log.config(state="normal");self.log.insert("end",tr(line)+"\n");self.log.see("end");self.log.config(state="disabled")
     def start(self):
         if self.busy:return
         try:
