@@ -4,7 +4,7 @@
 
 Progetto open source di Pietro Morena, pensato per Windows 10/11 a 64 bit. Gratuito, senza account e senza invio dei documenti a servizi online.
 
-> **Pre-release 1.0.0 (RC 1) in preparazione — non ancora scaricabile** — candidata al rilascio stabile. La build 1.0.0 è stata collaudata in ambiente Linux e i pacchetti Windows hanno superato le verifiche di integrità; il 24 dicembre 2026 Pietro Morena ha confermato il funzionamento della nuova build su Windows 11. I dettagli dei singoli test manuali non sono documentati. Gli eseguibili non sono ancora firmati digitalmente.
+> **Pre-release 1.0.0 (RC 1) pubblicata — scaricabile** — candidata al rilascio stabile. La build 1.0.0 è stata collaudata in ambiente Linux e i pacchetti Windows hanno superato le verifiche di integrità; il 24 dicembre 2026 Pietro Morena ha confermato il funzionamento della nuova build su Windows 11. I dettagli dei singoli test manuali non sono documentati. Gli eseguibili non sono ancora firmati digitalmente.
 
 ![Interfaccia PDFPulito](docs/main_100.png)
 
@@ -20,7 +20,7 @@ Progetto open source di Pietro Morena, pensato per Windows 10/11 a 64 bit. Gratu
 
 ## Download
 
-La pre-release 1.0.0 RC 1 è in preparazione. I pacchetti non sono ancora pubblicati: saranno disponibili nella sezione **[Releases](https://github.com/petrus1982/PDFPulito/releases)** dopo il controllo degli allegati e delle licenze.
+La **[pre-release 1.0.0 RC 1](https://github.com/petrus1982/PDFPulito/releases/tag/v1.0.0-rc.1)** è stata pubblicata il 24 dicembre 2026. Tutti e cinque gli allegati sono disponibili; prima dell'uso, verificare gli SHA-256 con il file di controllo.
 
 - **Installabile Windows x64:** avvia il setup dopo aver verificato origine e SHA-256. Chiudi tutte le istanze del programma prima di aggiornare.
 - **Portable Windows x64:** estrai l'intero ZIP in una nuova cartella, quindi avvia PDFPulito.exe. Non spostare soltanto l'eseguibile.
@@ -40,7 +40,7 @@ Durante il collaudo della 1.0.0 sono stati superati 251 test distinti (suite mot
 
 ## Compilazione e contributi
 
-Il codice applicativo è Python. Per i test del sorgente occorrono Python 3.12 a 64 bit, le dipendenze in requirements.txt, Tk e Java 21 (veraPDF). Per dettagli sulla preparazione di installer e portable, consulta [windows/BUILD.md](windows/BUILD.md). I dati OCR, il font e il JAR ufficiale sono contenuti nell'archivio sorgente della build, previsto tra gli allegati della release; per ricostruire il payload dalla repository vedere [PREPARAZIONE_RELEASE.md](PREPARAZIONE_RELEASE.md). Le licenze e i riferimenti dei rispettivi progetti sono conservati. Il runtime Windows completo sarà negli asset della release, non nella cronologia Git.
+Il codice applicativo è Python. Per i test del sorgente occorrono Python 3.12 a 64 bit, le dipendenze in requirements.txt, Tk e Java 21 (veraPDF). Per dettagli sulla preparazione di installer e portable, consulta [windows/BUILD.md](windows/BUILD.md). I dati OCR, il font e il JAR ufficiale sono contenuti nell'archivio sorgente della build, disponibile tra gli allegati della release; per ricostruire il payload dalla repository vedere [PREPARAZIONE_RELEASE.md](PREPARAZIONE_RELEASE.md). Le licenze e i riferimenti dei rispettivi progetti sono conservati. Il runtime Windows completo è negli asset della release, non nella cronologia Git.
 
 Prima di aprire una segnalazione leggi [CONTRIBUTING.md](CONTRIBUTING.md). Non pubblicare documenti personali, password o rapporti contenenti dati sensibili. Per sicurezza consulta [SECURITY.md](SECURITY.md).
 
