@@ -145,12 +145,28 @@ def main():
         for p in sorted(payload.rglob('*')):
             if p.is_file():
                 z.write(p, 'PDFPulito/' + p.relative_to(payload).as_posix())
-    seven = shutil.which('7z') or str(Path(os.environ['ProgramFiles']) / '7-Zip' / '7z.exe')
-    extracted = work / 'extracted'; extracted.mkdir()
-    run([sys.executable, windows / 'verify_packages.py', payload, setup, portable, extracted, seven])
+    # Validate both package types without depending on 7-Zip's NSIS parser.
+    # Compare every file in an actual silent installation with the portable payload.
+    from verify_packages import manifest, pe_version
+    pe_version(setup); pe_version(payload / 'PDFPulito.exe')
+    expected = manifest(payload)
+    with zipfile.ZipFile(portable) as z:
+        if z.testzip() is not None or set(z.namelist()) != {'PDFPulito/' + n for n in expected}:
+            raise RuntimeError('Portable ZIP integrity or entry mismatch')
+        for name, sha in expected.items():
+            with z.open('PDFPulito/' + name) as f:
+                if hashlib.file_digest(f, 'sha256').digest() != sha:
+                    raise RuntimeError('Portable hash mismatch: ' + name)
+    print(f'Portable: {len(expected)} files verified', flush=True)
     # Test silent installation and uninstallation in this disposable runner, preserving user files.
     installed = work / 'test-install'
     run([setup, '/S', '/D=' + str(installed)])
+    actual = manifest(installed)
+    mismatch = [name for name, sha in expected.items() if actual.get(name) != sha]
+    extras = set(actual) - set(expected)
+    if mismatch or extras != {'PDFPulito.install-marker', 'Disinstalla.exe'}:
+        raise RuntimeError(f'Installed payload mismatch: {mismatch}; extra files: {extras}')
+    print(f'Installer: {len(expected)} installed files match exactly', flush=True)
     run([installed / 'python' / 'python.exe', '-X', 'utf8', '-E', '-s', '-B', 'diagnostics.py'], cwd=installed, env=env)
     marker = installed / 'user-preserved.txt'; marker.write_text('keep', encoding='utf-8')
     run([installed / 'Disinstalla.exe', '/S', '_?=' + str(installed)])
