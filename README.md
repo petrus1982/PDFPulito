@@ -46,7 +46,7 @@ Prima di aprire una segnalazione leggi [CONTRIBUTING.md](CONTRIBUTING.md). Non p
 
 ## Code signing policy / Politica di firma digitale
 
-PDFPulito non è ancora firmato. È in preparazione una candidatura gratuita per la firma del software open source. Consulta la [politica di firma digitale e privacy](docs/CODE_SIGNING.md) e la [compilazione Windows verificabile](.github/workflows/windows-build.yml). L'attuale RC 1 resta invariata.
+PDFPulito non è ancora firmato. La candidatura gratuita a SignPath Foundation per la firma del software open source è stata inviata il 24 dicembre 2026; è in attesa di valutazione. Consulta la [politica di firma digitale e privacy](docs/CODE_SIGNING.md) e la [compilazione Windows verificabile](.github/workflows/windows-build.yml). L'attuale RC 1 resta invariata.
 
 ## Licenza
 
