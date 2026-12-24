@@ -1,0 +1,28 @@
+# Local environments and build products
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+build/
+dist/
+payload/
+python/
+validator/jre/
+*.exe
+*.zip
+*.tar.gz
+*.log
+*.tmp
+.env
+.env.*
+# User-generated documents, outputs and checkpoints
+*.pdf
+*.pdfpulito/
+.*.pdfpulito/
+risultati/
+output/
+quarantena/
+*.local.json
+# IDE
+.vscode/
+.idea/

@@ -1,0 +1,8 @@
+veraPDF CLI 1.30.4
+Upstream installer: https://software.verapdf.org/releases/verapdf-installer.zip
+Upstream key: https://software.verapdf.org/keys/KEY
+Fingerprint checked: 13DD102B4DD69354D12DE5A83184863278B17FE7
+CLI JAR SHA256: 61f833f6766ca277784fe70b2048161b2ca65ee0de2f3ba092b822ba883c63ac
+Windows JRE 21.0.13.1+2:
+URL: https://github.com/adoptium/temurin21-binaries/releases/download/jdk-21.0.13.1%2B2/OpenJDK21U-jre_x64_windows_hotspot_21.0.13.1_2.zip
+SHA256: e15ee1e54a5a3b38027a09cedfa87bc3348d7dd3ce50866dd3d9671d7fffc6c1

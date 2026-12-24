@@ -1,0 +1,56 @@
+name: Segnalazione problema
+description: Aiutaci a riprodurre un problema con PDFPulito.
+title: "[Bug] "
+labels: []
+body:
+  - type: markdown
+    attributes:
+      value: "Non allegare PDF personali, password o altri dati riservati. Utilizza documenti sintetici."
+  - type: input
+    id: version
+    attributes:
+      label: Versione PDFPulito
+      placeholder: "1.0.0 RC 1"
+    validations:
+      required: true
+  - type: dropdown
+    id: packaging
+    attributes:
+      label: Tipo di pacchetto
+      options:
+        - Installabile
+        - Portable
+        - Sorgenti
+    validations:
+      required: true
+  - type: input
+    id: windows
+    attributes:
+      label: Sistema e architettura
+      placeholder: Windows 11 x64
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Passaggi per riprodurre
+      description: Descrivi in modo preciso i controlli selezionati.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Risultato previsto
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Risultato effettivo / messaggio di errore
+    validations:
+      required: true
+  - type: textarea
+    id: diagnosis
+    attributes:
+      label: Diagnostica facoltativa
+      description: Incolla solo gli esiti pertinenti, senza dati o percorsi personali.
