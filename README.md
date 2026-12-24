@@ -4,6 +4,8 @@
 
 Progetto open source di Pietro Morena, pensato per Windows 10/11 a 64 bit. Gratuito, senza account e senza invio dei documenti a servizi online.
 
+**[Pietro Morena Software — Portale ufficiale / Official portal](https://petrus1982.github.io/)** · [Pagina di PDFPulito](https://petrus1982.github.io/progetti/pdfpulito/) · [English project page](https://petrus1982.github.io/en/projects/pdfpulito/)
+
 > **PDFPulito 1.1.0 — Italiano / English**. Versione stabile dopo la prova positiva dell’autore su Windows 11 il 24 dicembre 2026. 248 test automatizzati superati, 15 test grafici non eseguiti per indisponibilità del display, nessun errore nelle prove eseguite. Eseguibili non ancora firmati digitalmente.
 
 ![Interfaccia PDFPulito (1.0.0)](docs/main_100.png)
