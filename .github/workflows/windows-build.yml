@@ -1,0 +1,33 @@
+name: Windows x64 — unsigned build and verification
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/windows-build.yml'
+      - 'windows/build_ci.py'
+      - 'windows/uninstall_manifest.py'
+      - 'windows/installer.nsi'
+      - 'windows/launcher.nsi'
+permissions:
+  contents: read
+jobs:
+  windows-build:
+    if: github.repository == 'petrus1982/PDFPulito' && github.ref == 'refs/heads/main'
+    runs-on: windows-2025
+    timeout-minutes: 30
+    steps:
+      - name: Checkout exact commit
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+      - name: Prepare build driver
+        uses: actions/setup-python@a309ff8b426b58ec0e2a45f0f869d46889d02405 # v6.2.0
+        with:
+          python-version: '3.12'
+          architecture: x64
+      - name: Build, test and verify unsigned packages
+        env:
+          PYTHONUTF8: '1'
+          PYTHONIOENCODING: utf-8
+        run: python windows/build_ci.py

@@ -15,7 +15,7 @@ b8f89e1e785118dac4d51ae042c029a64edb5c3ee42ef73027a6d412748d8827  tessdata/ita.t
 
 Per origine, licenza e versioni esatte consultare [THIRD_PARTY.md](THIRD_PARTY.md), [tessdata/PROVENIENZA.txt](tessdata/PROVENIENZA.txt), [windows/VALIDATOR_PROVENANCE.txt](windows/VALIDATOR_PROVENANCE.txt) e [windows/BUILD.md](windows/BUILD.md).
 
-La lista di disinstallazione `windows/uninstall_payload.nsh` deve essere rigenerata dal payload effettivo con `windows/uninstall_manifest.py`, come indicato nelle istruzioni. Il workflow Windows manuale sarà aggiunto dopo il completamento dei componenti.
+La lista di disinstallazione `windows/uninstall_payload.nsh` deve essere rigenerata dal payload effettivo con `windows/uninstall_manifest.py`, come indicato nelle istruzioni. Il [workflow Windows](.github/workflows/windows-build.yml) e [windows/build_ci.py](windows/build_ci.py) sono predisposti per una ricompilazione verificabile da Git e input hash-pinned; controllare l'esito nei log Actions. La pre-release precedente non viene modificata.
 
 ## Checklist
 

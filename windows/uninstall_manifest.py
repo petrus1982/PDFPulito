@@ -9,7 +9,7 @@ def commands(payload):
     for p in payload.rglob("*"):
         if p.is_symlink():raise ValueError("Collegamento non previsto nel payload")
         rel=p.relative_to(payload)
-        if any(c in str(rel) for c in ('"','\n','\r','*','?','\\')):raise ValueError("Nome non supportato")
+        if any(c in part for part in rel.parts for c in ('"', '\n', '\r', '*', '?', '\\', ':')):raise ValueError("Nome non supportato")
         encoded="\\".join(rel.parts).replace("$","$$")
         if p.is_file():files.append(encoded)
         elif p.is_dir():dirs.append(encoded)

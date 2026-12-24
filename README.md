@@ -44,6 +44,10 @@ Il codice applicativo è Python. Per i test del sorgente occorrono Python 3.12 a
 
 Prima di aprire una segnalazione leggi [CONTRIBUTING.md](CONTRIBUTING.md). Non pubblicare documenti personali, password o rapporti contenenti dati sensibili. Per sicurezza consulta [SECURITY.md](SECURITY.md).
 
+## Code signing policy / Politica di firma digitale
+
+PDFPulito non è ancora firmato. È in preparazione una candidatura gratuita per la firma del software open source. Consulta la [politica di firma digitale e privacy](docs/CODE_SIGNING.md) e la [compilazione Windows verificabile](.github/workflows/windows-build.yml). L'attuale RC 1 resta invariata.
+
 ## Licenza
 
 Il codice di PDFPulito è distribuito con **GNU Affero General Public License v3**, vedi [LICENSE](LICENSE). Per provenienza, versione, sorgenti e licenze dei componenti terzi, vedi [THIRD_PARTY.md](THIRD_PARTY.md) e le relative licenze incluse. Il progetto non è affiliato a Microsoft, Artifex o veraPDF.
