@@ -1,2 +1,2 @@
-"""Versione dell'applicazione desktop."""
-VERSION = "1.1.0"
+"""Development version; not a published release."""
+VERSION = "1.2.0-dev"
