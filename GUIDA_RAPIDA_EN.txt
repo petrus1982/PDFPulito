@@ -1,4 +1,4 @@
-PDFPulito 1.2.0-dev • Pietro Morena
+PDFPulito 1.2.0-rc.1 • Pietro Morena
 Free, offline software, licensed under GNU AGPL v3. Unpublished development version; the stable 1.1.0 remains unchanged.
 
 ## Interface language
