@@ -1,0 +1,101 @@
+name: Windows RC1 preparation (no release publication)
+on:
+  push:
+    branches: ['candidate/1.2.0-rc.1']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  rc-build:
+    if: github.event.repository.private == false && github.ref == 'refs/heads/candidate/1.2.0-rc.1' && (github.event_name == 'workflow_dispatch' || github.event.head_commit.message == 'Build release candidate RC1')
+    runs-on: windows-2025
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a309ff8b426b58ec0e2a45f0f869d46889d02405
+        with:
+          python-version: '3.12'
+          architecture: x64
+      - name: Compile and test Windows release candidate
+        env:
+          PYTHONUTF8: '1'
+          PYTHONIOENCODING: utf-8
+        run: python windows/build_ci.py
+      - name: Verify the unchanged corresponding source supplement
+        shell: pwsh
+        run: |
+          $sources = Join-Path $env:RUNNER_TEMP 'pdfpulito-dependency-sources.zip'
+          Invoke-WebRequest -Uri 'https://github.com/petrus1982/PDFPulito/releases/download/v1.0.0-rc.1/PDFPulito_1.0.0_Dipendenze_Sorgenti.zip' -OutFile $sources -TimeoutSec 180
+          if ((Get-FileHash $sources -Algorithm SHA256).Hash.ToLowerInvariant() -ne 'f3d4be4685bfddb398562c9854451b9823fea50401d241e76d5d6abf9c79a108') { throw 'Dependency source supplement SHA-256 mismatch' }
+          Remove-Item -LiteralPath $sources
+      - name: Capture the actual candidate UI with synthetic documents
+        continue-on-error: true
+        shell: pwsh
+        env:
+          PYTHONUTF8: '1'
+        run: |
+          $runtime = Join-Path $env:RUNNER_TEMP 'PDFPulito-ci/PDFPulito/python'
+          $env:TCL_LIBRARY = Join-Path $runtime 'tcl/tcl8.6'
+          $env:TK_LIBRARY = Join-Path $runtime 'tcl/tk8.6'
+          & (Join-Path $runtime 'python.exe') -B windows/capture_rc.py "$env:RUNNER_TEMP/PDFPulito-ci/output/rc-support/screenshots"
+          if ($LASTEXITCODE -ne 0) { throw 'UI capture unavailable on runner' }
+      - name: Audit licenses and collect the exact source, guides and checksums
+        shell: pwsh
+        run: |
+          $out = Join-Path $env:RUNNER_TEMP 'PDFPulito-ci/output'
+          python windows/rc_support.py PDFPulito $out (Join-Path $out 'PDFPulito_1.2.0-rc.1_Windows_Setup_unsigned.exe') (Join-Path $out 'PDFPulito_1.2.0-rc.1_Windows_Portable_unsigned.zip')
+      - name: Retain verified setup for personal review only
+        id: setup
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          path: ${{ runner.temp }}/PDFPulito-ci/output/PDFPulito_1.2.0-rc.1_Windows_Setup_unsigned.exe
+          archive: false
+          retention-days: 7
+          if-no-files-found: error
+      - name: Retain verified portable for personal review only
+        id: portable
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          path: ${{ runner.temp }}/PDFPulito-ci/output/PDFPulito_1.2.0-rc.1_Windows_Portable_unsigned.zip
+          archive: false
+          retention-days: 7
+          if-no-files-found: error
+      - name: Retain verified kit for personal review only
+        id: kit
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          path: ${{ runner.temp }}/PDFPulito-ci/output/PDFPulito_RC1_Publication_Kit.zip
+          archive: false
+          retention-days: 7
+          if-no-files-found: error
+      - name: Verify artifact SHA-256 and report links
+        shell: pwsh
+        env:
+          OUTPUT_PATH: ${{ runner.temp }}/PDFPulito-ci/output
+          SETUP_DIGEST: ${{ steps.setup.outputs.artifact-digest }}
+          PORTABLE_DIGEST: ${{ steps.portable.outputs.artifact-digest }}
+          KIT_DIGEST: ${{ steps.kit.outputs.artifact-digest }}
+          SETUP_URL: ${{ steps.setup.outputs.artifact-url }}
+          PORTABLE_URL: ${{ steps.portable.outputs.artifact-url }}
+          KIT_URL: ${{ steps.kit.outputs.artifact-url }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $items = @(
+            @{File='PDFPulito_1.2.0-rc.1_Windows_Setup_unsigned.exe';Digest=$env:SETUP_DIGEST;Url=$env:SETUP_URL}
+            @{File='PDFPulito_1.2.0-rc.1_Windows_Portable_unsigned.zip';Digest=$env:PORTABLE_DIGEST;Url=$env:PORTABLE_URL}
+            @{File='PDFPulito_RC1_Publication_Kit.zip';Digest=$env:KIT_DIGEST;Url=$env:KIT_URL}
+          )
+          $lines = @('## RC1 - unsigned, not officially published', "Source: https://github.com/$env:GITHUB_REPOSITORY/tree/$env:GITHUB_SHA")
+          foreach ($item in $items) {
+            $hash = (Get-FileHash -LiteralPath (Join-Path $env:OUTPUT_PATH $item.File) -Algorithm SHA256).Hash.ToLowerInvariant()
+            if ($hash -ne ($item.Digest -replace '^sha256:', '').ToLowerInvariant()) { throw "Artifact hash mismatch: $($item.File)" }
+            if (-not $item.Url) { throw "Missing artifact URL" }
+            $lines += "$($item.File) $hash $($item.Url)"
+          }
+          $lines | Out-File $env:GITHUB_STEP_SUMMARY -Append -Encoding utf8
+          $lines | Write-Output
