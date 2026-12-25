@@ -122,7 +122,7 @@ class LanguageTests(unittest.TestCase):
         root=Path(i18n.__file__).parent
         for name in ("GUIDA_RAPIDA.txt","GUIDA_RAPIDA_EN.txt","README.md","README_EN.md"):
             self.assertTrue((root/name).is_file())
-            self.assertIn("1.2.0-dev" if name.startswith("GUIDA_") else "1.1.0",(root/name).read_text(encoding="utf-8"))
+            self.assertIn("1.2.0-rc.1" if name.startswith("GUIDA_") else "1.1.0",(root/name).read_text(encoding="utf-8"))
 
 class LocalizedGuiTests(unittest.TestCase):
     def setUp(self):
