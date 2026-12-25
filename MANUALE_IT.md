@@ -3,9 +3,9 @@ Software desktop gratuito per la pulizia, il restauro, l'organizzazione, l'ottim
 Progetto gratuito e open source di Pietro Morena — licenza GNU AGPL v3. Questa release candidate non pubblicata è bilingue. [English manual](README_EN.md).
 
 ## Windows 10/11 a 64 bit
-**Portable:** estrai tutto lo ZIP, poi avvia PDFPulito.exe nella cartella estratta. Mantieni intatta la cartella python e i file del programma. Non è richiesta una precedente installazione di Python o una connessione a Internet. Per avvio diagnostico è incluso Avvia_PDFPulito.bat.
+**Portable:** estrai tutto lo ZIP, poi avvia PDFPulito.exe nella cartella estratta. Mantieni intatta la cartella python e i file del programma. Non è richiesta una precedente installazione di Python o una connessione a Internet. Per la diagnostica è incluso Diagnostica_PDFPulito.bat.
 
-**Installabile:** avvia il file Setup.exe. Installa per il solo utente corrente in %LOCALAPPDATA%\Programs\PDFPulito, crea il collegamento nel menu Start e consente di aggiungere il collegamento sul desktop. Puoi disinstallarlo dalle impostazioni di Windows. Non salva automaticamente i documenti nella cartella di programma.
+**Installabile:** avvia il file Setup.exe. Installa per il solo utente corrente in %LOCALAPPDATA%\Programs\PDFPulito-dev, crea il collegamento nel menu Start e consente di aggiungere il collegamento sul desktop. Puoi disinstallarlo dalle impostazioni di Windows. Non salva automaticamente i documenti nella cartella di programma.
 
 Gli eseguibili non sono ancora firmati: Windows potrebbe mostrare un avviso SmartScreen. Verifica nome, somma SHA-256 e origine del pacchetto; non aggirare blocchi di sicurezza aziendali. L'ambiente Python 3.12.16 e le dipendenze Windows x64 sono inclusi; OCR opzionale integrato: italiano e inglese inclusi, senza installare Tesseract separatamente.
 
@@ -15,7 +15,7 @@ Consulta [RC_NOTES.md](RC_NOTES.md) e GUIDA_RAPIDA.txt per temi, sessioni, antep
 
 ## Novità della 1.1.0 — interfaccia Italiano/English
 
-- **Lingua / Language** nella barra superiore: seleziona Sistema (automatico), Italiano o English. In automatico si usa la lingua dell’interfaccia Windows: italiano per Windows in italiano, inglese negli altri casi. In Linux si usa la locale. La preferenza è salvata nel profilo utente, in `%APPDATA%\PDFPulito\preferences.json` su Windows e in `$XDG_CONFIG_HOME/PDFPulito/preferences.json` (o ~/.config) su Linux.
+- **Lingua / Language** nella barra superiore: seleziona Sistema (automatico), Italiano o English. In automatico si usa la lingua dell’interfaccia Windows: italiano per Windows in italiano, inglese negli altri casi. In Linux si usa la locale. La preferenza è salvata nel profilo utente, in `%APPDATA%\PDFPulito-dev\preferences.json` su Windows e in `$XDG_CONFIG_HOME/PDFPulito-dev/preferences.json` (o ~/.config) su Linux.
 - La nuova lingua può essere applicata subito, riavviando la sola interfaccia dopo conferma: coda e impostazioni non salvate vengono azzerate, mentre i file e i profili non vengono modificati. È anche possibile applicarla al prossimo avvio. Il cambio è disabilitato durante elaborazione o anteprima.
 - Tradotti menu, pulsanti, schede, finestre, opzioni a scelta, didascalie, progressi, messaggi di convalida prodotti da PDFPulito, guida e diagnostica. I messaggi di librerie di terze parti e le finestre native di Windows possono usare la lingua del sistema. I dati dei documenti non vengono tradotti.
 - Formato dei profili JSON e codici interni delle opzioni invariati. In inglese i campi intervallo accettano all/none; anche tutte/nessuna rimangono validi. Lingua dell'interfaccia e OCR sono indipendenti.
