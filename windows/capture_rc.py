@@ -10,7 +10,10 @@ from i18n import initialize_language
 def capture(app, path):
     app.lift(); app.focus_force()
     for _ in range(10): app.update(); time.sleep(.08)
-    hwnd = ctypes.windll.user32.GetAncestor(app.winfo_id(), 2)
+    get_ancestor=ctypes.windll.user32.GetAncestor
+    get_ancestor.argtypes=[ctypes.c_void_p,ctypes.c_uint]
+    get_ancestor.restype=ctypes.c_void_p
+    hwnd=get_ancestor(app.winfo_id(),2)
     if not hwnd: raise RuntimeError("Missing window handle")
     image = ImageGrab.grab(window=hwnd).convert("RGB")
     if image.width < 600 or image.height < 450 or len(image.getcolors(maxcolors=512) or [0]*513) < 20:
