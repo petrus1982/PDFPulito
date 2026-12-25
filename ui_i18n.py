@@ -162,31 +162,45 @@ class Dialog(_simpledialog.Dialog):
         self.bind("<Escape>", self.cancel)
         box.pack()
 
-def _translated_call(fn):
+def _translated_call(module, name):
     def invoke(title=None, message=None, **kw):
-        return fn(title=tr(title), message=tr(message), **kw)
+        return getattr(module, name)(title=tr(title), message=tr(message), **kw)
     return invoke
 
-def _ask(fn):
+def _ask(module, name):
     def invoke(title, prompt, **kw):
-        return fn(tr(title), tr(prompt), **kw)
+        return getattr(module, name)(tr(title), tr(prompt), **kw)
     return invoke
 
-def _file(fn):
+def _file(module, name):
     def invoke(**kw):
         if "title" in kw: kw["title"] = tr(kw["title"])
         if "filetypes" in kw:
             kw["filetypes"] = [(tr(label), value) for label, value in kw["filetypes"]]
-        return fn(**kw)
+        return getattr(module, name)(**kw)
     return invoke
 
 tk = _Proxy(_tk, Label=TkLabel, Toplevel=Toplevel, Canvas=Canvas)
 ttk = _Proxy(_ttk, Label=Label, Button=Button, Checkbutton=Checkbutton,
              Radiobutton=Radiobutton, LabelFrame=LabelFrame,
              Combobox=Combobox, Notebook=Notebook, Treeview=Treeview)
-messagebox = _Proxy(_messagebox, **{name: _translated_call(getattr(_messagebox, name))
+messagebox = _Proxy(_messagebox, **{name: _translated_call(_messagebox, name)
                      for name in ("showerror","showwarning","showinfo","askyesno","askokcancel","askyesnocancel","askretrycancel")})
-filedialog = _Proxy(_filedialog, **{name: _file(getattr(_filedialog, name))
+filedialog = _Proxy(_filedialog, **{name: _file(_filedialog, name)
                     for name in ("askdirectory","askopenfilename","askopenfilenames","asksaveasfilename")})
-simpledialog = _Proxy(_simpledialog, Dialog=Dialog, **{name: _ask(getattr(_simpledialog, name))
+simpledialog = _Proxy(_simpledialog, Dialog=Dialog, **{name: _ask(_simpledialog, name)
                       for name in ("askinteger","askfloat","askstring")})
+
+
+def studio_colors(parent):
+    """Use the active application's palette, with a light fallback for standalone dialogs."""
+    fallback = dict(bg="#f3f5f9", card="#ffffff", raised="#edf1f7", text="#17243a",
+                    muted="#5f6e81", line="#dce2eb", accent="#176ad5",
+                    selected="#e6f0ff", preview="#e1e6ed")
+    colors = getattr(parent, "colors", None)
+    if isinstance(colors, dict): fallback.update({k: colors[k] for k in fallback if k in colors})
+    if getattr(parent, "appearance", "light") == "dark":
+        fallback.update(duplicate="#493c28", first="#203d38")
+    else:
+        fallback.update(duplicate="#f9e8cb", first="#d9eee8")
+    return fallback

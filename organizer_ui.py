@@ -3,8 +3,9 @@ from __future__ import annotations
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 import io, queue, threading
-from ui_i18n import tk
+from ui_i18n import tk, studio_colors
 from ui_i18n import ttk,filedialog,messagebox,simpledialog
+from version import VERSION
 from i18n import tr
 from PIL import Image,ImageTk
 from engine import parse_ranges,Cancelled
@@ -15,6 +16,7 @@ class Organizer(tk.Toplevel):
     PAGE_SIZE=36
     def __init__(self,parent,paths=()):
         super().__init__(parent)
+        self.colors=studio_colors(parent); self.configure(bg=self.colors["bg"])
         self.title("PDFPulito · Organizza pagine")
         self.geometry("1080x740");self.minsize(890,560)
         self.transient(parent);self.protocol("WM_DELETE_WINDOW",self.close)
@@ -31,9 +33,9 @@ class Organizer(tk.Toplevel):
         b=ttk.Button(parent,text=text,command=command,style="Accent.TButton" if accent else "TButton")
         b.pack(side=side,padx=(0,5),pady=2);self.controls.append(b);return b
     def build(self):
-        head=tk.Frame(self,bg="#163448");head.pack(fill="x")
-        tk.Label(head,text="Organizza pagine",bg="#163448",fg="white",font=("Segoe UI",22,"bold")).pack(side="left",padx=18,pady=13)
-        tk.Label(head,text="PDFPulito 1.1.0 · Offline",bg="#163448",fg="#bde3de",font=("Segoe UI",10)).pack(side="right",padx=18)
+        head=tk.Frame(self,bg=self.colors["card"]);head.pack(fill="x")
+        tk.Label(head,text="Organizza pagine",bg=self.colors["card"],fg=self.colors["text"],font=("Segoe UI",22,"bold")).pack(side="left",padx=18,pady=13)
+        tk.Label(head,text=f"PDFPulito {VERSION} · Offline",bg=self.colors["card"],fg=self.colors["muted"],font=("Segoe UI",10)).pack(side="right",padx=18)
         main=ttk.Frame(self,padding=12);main.pack(fill="both",expand=True)
         actions=ttk.Frame(main);actions.pack(fill="x")
         self.button(actions,"Aggiungi PDF",self.add)
@@ -47,8 +49,8 @@ class Organizer(tk.Toplevel):
         self.tree=ttk.Treeview(frame,columns=("position","source","page","duplicate"),show="tree headings",selectmode="extended",style="Organizer.Treeview")
         for key,label,width,stretch in (("#0","Miniatura",114,False),("position","Posizione",90,False),("source","Documento originale",280,True),("page","Pagina",78,False),("duplicate","Confronto duplicati",185,True)):
             self.tree.heading(key,text=label);self.tree.column(key,width=width,minwidth=60,stretch=stretch,anchor="w")
-        self.tree.tag_configure("duplicate",background="#f9e8cb")
-        self.tree.tag_configure("first",background="#d9eee8")
+        self.tree.tag_configure("duplicate",background=self.colors["duplicate"],foreground=self.colors["text"])
+        self.tree.tag_configure("first",background=self.colors["first"],foreground=self.colors["text"])
         sc=ttk.Scrollbar(frame,orient="vertical",command=self.tree.yview)
         self.tree.configure(yscrollcommand=sc.set)
         self.tree.pack(side="left",fill="both",expand=True);sc.pack(side="right",fill="y")

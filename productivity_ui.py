@@ -1,8 +1,9 @@
 """Desktop document center. Tk operations remain on the main thread."""
 import json,queue,threading,time
-from ui_i18n import tk
+from ui_i18n import tk, studio_colors
 from pathlib import Path
 from ui_i18n import ttk,filedialog,messagebox
+from version import VERSION
 from i18n import tr
 from PIL import ImageTk
 from engine import Settings,Cancelled
@@ -37,15 +38,16 @@ def summary_report(result):
 class DocumentStudio(tk.Toplevel):
     def __init__(self,parent,paths=()):
         super().__init__(parent)
+        self.colors=studio_colors(parent); self.configure(bg=self.colors["bg"])
         self.title("PDFPulito · Centro documenti");self.geometry("1190x790");self.minsize(900,650)
         self.transient(parent);self.protocol("WM_DELETE_WINDOW",self.close)
         self.paths=list(dict.fromkeys(Path(p) for p in paths));self.controls=[]
         self.events=queue.Queue();self.abort=threading.Event();self.busy=False;self.closing=False
         self.search_result=None;self.inventory_result=None;self.batch_result=None;self.loaded=None
         self.clean_settings=Settings();self.vars={}
-        head=tk.Frame(self,bg="#163448");head.pack(fill="x")
-        tk.Label(head,text="Centro documenti",font=("Segoe UI",22,"bold"),bg="#163448",fg="white").pack(side="left",padx=18,pady=13)
-        tk.Label(head,text="PDFPulito 1.1.0 · Offline",font=("Segoe UI",10),bg="#163448",fg="#bde3de").pack(side="right",padx=18)
+        head=tk.Frame(self,bg=self.colors["card"]);head.pack(fill="x")
+        tk.Label(head,text="Centro documenti",font=("Segoe UI",22,"bold"),bg=self.colors["card"],fg=self.colors["text"]).pack(side="left",padx=18,pady=13)
+        tk.Label(head,text=f"PDFPulito {VERSION} · Offline",font=("Segoe UI",10),bg=self.colors["card"],fg=self.colors["muted"]).pack(side="right",padx=18)
         bottom=ttk.Frame(self,padding=10);bottom.pack(side="bottom",fill="x")
         self.status=tk.StringVar(value="Aggiungi i PDF o una cartella.");self.percent=tk.DoubleVar(value=0)
         ttk.Label(bottom,textvariable=self.status,wraplength=790).pack(anchor="w",fill="x")
@@ -57,7 +59,7 @@ class DocumentStudio(tk.Toplevel):
         self.button(sidebar,"Aggiungi PDF…",self.add_files)
         self.button(sidebar,"Aggiungi cartella…",self.add_folder)
         self.check(sidebar,"Includi sottocartelle","recursive",False)
-        self.files=tk.Listbox(sidebar,selectmode="extended",exportselection=False,font=("Segoe UI",10));self.files.pack(fill="both",expand=True);self.controls.append(self.files)
+        self.files=tk.Listbox(sidebar,selectmode="extended",exportselection=False,font=("Segoe UI",10),bg=self.colors["card"],fg=self.colors["text"],selectbackground=self.colors["selected"],selectforeground=self.colors["text"]);self.files.pack(fill="both",expand=True);self.controls.append(self.files)
         self.count=tk.StringVar();ttk.Label(sidebar,textvariable=self.count).pack(anchor="w",pady=4)
         self.button(sidebar,"Rimuovi selezionati",self.remove)
         self.button(sidebar,"Svuota elenco",self.clear)
@@ -86,7 +88,7 @@ class DocumentStudio(tk.Toplevel):
         f=ttk.Frame(self.tabs,padding=10);self.tabs.add(f,text=title);return f
     def scroll_tab(self,title):
         outer=self.tab(title);scroll=ttk.Scrollbar(outer,orient="vertical");scroll.pack(side="right",fill="y")
-        canvas=tk.Canvas(outer,bg="#edf1f5",highlightthickness=0,yscrollcommand=scroll.set);canvas.pack(side="left",fill="both",expand=True);scroll.configure(command=canvas.yview)
+        canvas=tk.Canvas(outer,bg=self.colors["bg"],highlightthickness=0,yscrollcommand=scroll.set);canvas.pack(side="left",fill="both",expand=True);scroll.configure(command=canvas.yview)
         inside=ttk.Frame(canvas,padding=(4,4,10,4));win=canvas.create_window(0,0,anchor="nw",window=inside)
         inside.bind("<Configure>",lambda e:canvas.configure(scrollregion=canvas.bbox("all")));canvas.bind("<Configure>",lambda e:canvas.itemconfigure(win,width=e.width))
         return inside
@@ -97,7 +99,7 @@ class DocumentStudio(tk.Toplevel):
         s=ttk.Scrollbar(frame,orient="vertical",command=tr.yview);tr.configure(yscrollcommand=s.set)
         tr.pack(side="left",fill="both",expand=True);s.pack(side="right",fill="y");return tr
     def text_area(self,parent,height=5,editable=False):
-        t=tk.Text(parent,height=height,wrap="word",font=("Segoe UI",10),bg="white",fg="#253449",relief="solid",bd=1)
+        t=tk.Text(parent,height=height,wrap="word",font=("Segoe UI",10),bg=self.colors["card"],fg=self.colors["text"],selectbackground=self.colors["selected"],selectforeground=self.colors["text"],relief="solid",bd=1)
         t.pack(fill="both",expand=False,pady=4);t.configure(state="normal" if editable else "disabled")
         if editable:self.controls.append(t)
         return t

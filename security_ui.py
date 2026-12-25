@@ -1,8 +1,9 @@
 """PDF/A, privacy, comparison and image conversion studio for PDFPulito."""
 import json,queue,threading
-from ui_i18n import tk
+from ui_i18n import tk, studio_colors
 from pathlib import Path
 from ui_i18n import ttk,filedialog,messagebox,RangeEntry
+from version import VERSION
 from i18n import tr
 from PIL import Image,ImageTk
 from engine import Cancelled
@@ -13,6 +14,7 @@ from compare_convert import compare_pdfs,comparison_preview,save_comparison,pdf_
 class SecurityStudio(tk.Toplevel):
     def __init__(self,parent,paths=()):
         super().__init__(parent)
+        self.colors=studio_colors(parent); self.configure(bg=self.colors["bg"])
         self.title("PDFPulito · Archivio, sicurezza e conversioni");self.geometry("1150x790");self.minsize(890,650)
         self.transient(parent);self.protocol("WM_DELETE_WINDOW",self.close)
         self.controls=[];self.events=queue.Queue();self.abort=threading.Event();self.busy=False;self.closing=False
@@ -20,9 +22,9 @@ class SecurityStudio(tk.Toplevel):
         self.red_image=None;self.red_photo=None;self.red_box=None;self.drag=None;self.drag_id=None
         self.compare_result=None;self.compare_images=None;self.compare_photos=[]
         self.image_paths=[]
-        head=tk.Frame(self,bg="#163448");head.pack(fill="x")
-        tk.Label(head,text="Archivio, sicurezza e conversioni",bg="#163448",fg="white",font=("Segoe UI",22,"bold")).pack(side="left",padx=18,pady=13)
-        tk.Label(head,text="PDFPulito 1.1.0 · Offline",bg="#163448",fg="#bde3de",font=("Segoe UI",10)).pack(side="right",padx=18)
+        head=tk.Frame(self,bg=self.colors["card"]);head.pack(fill="x")
+        tk.Label(head,text="Archivio, sicurezza e conversioni",bg=self.colors["card"],fg=self.colors["text"],font=("Segoe UI",22,"bold")).pack(side="left",padx=18,pady=13)
+        tk.Label(head,text=f"PDFPulito {VERSION} · Offline",bg=self.colors["card"],fg=self.colors["muted"],font=("Segoe UI",10)).pack(side="right",padx=18)
         bottom=ttk.Frame(self,padding=10);bottom.pack(side="bottom",fill="x")
         self.status=tk.StringVar(value="Seleziona uno strumento.");self.percent=tk.DoubleVar(value=0)
         ttk.Label(bottom,textvariable=self.status,wraplength=790).pack(anchor="w",fill="x")
@@ -194,7 +196,7 @@ class SecurityStudio(tk.Toplevel):
         self.button(left,"Rimuovi tutte le aree",lambda:self.call(self.clear_rects))
         self.red_status=tk.StringVar(value="0 aree");ttk.Label(left,textvariable=self.red_status).pack(anchor="w",pady=6)
         self.note(left,"La copia finale è composta solo da pixel, senza testo, annotazioni o allegati originali. Non rende automaticamente anonime le zone che non hai selezionato. L'originale resta intatto.",310)
-        self.canvas=tk.Canvas(mid,bg="#dfe6ec",highlightthickness=0);self.canvas.pack(side="right",fill="both",expand=True)
+        self.canvas=tk.Canvas(mid,bg=self.colors["preview"],highlightthickness=0);self.canvas.pack(side="right",fill="both",expand=True)
         self.canvas.bind("<Configure>",lambda e:self.draw_redact())
         self.canvas.bind("<ButtonPress-1>",self.drag_start);self.canvas.bind("<B1-Motion>",self.drag_move);self.canvas.bind("<ButtonRelease-1>",self.drag_end)
         self.file(f,"Nuovo PDF oscurato","r_out",self.target(self.default(),"_oscurato"),save=True)
@@ -318,7 +320,7 @@ class SecurityStudio(tk.Toplevel):
     def build_convert(self):
         outer=self.tab("Conversioni")
         scroll=ttk.Scrollbar(outer,orient="vertical");scroll.pack(side="right",fill="y")
-        canvas=tk.Canvas(outer,bg="#edf1f5",highlightthickness=0,yscrollcommand=scroll.set);canvas.pack(side="left",fill="both",expand=True);scroll.configure(command=canvas.yview)
+        canvas=tk.Canvas(outer,bg=self.colors["bg"],highlightthickness=0,yscrollcommand=scroll.set);canvas.pack(side="left",fill="both",expand=True);scroll.configure(command=canvas.yview)
         f=ttk.Frame(canvas,padding=(4,4,12,4));win=canvas.create_window(0,0,anchor="nw",window=f)
         f.bind("<Configure>",lambda e:canvas.configure(scrollregion=canvas.bbox("all")))
         canvas.bind("<Configure>",lambda e:canvas.itemconfigure(win,width=e.width))

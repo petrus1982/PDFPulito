@@ -88,9 +88,9 @@ def extract_zip(zpath, target, prefix):
                     shutil.copyfileobj(src, dst)
 
 
-def run(cmd, *, cwd=ROOT, env=None):
+def run(cmd, *, cwd=ROOT, env=None, timeout=600):
     print('> ' + ' '.join(map(str, cmd)), flush=True)
-    subprocess.run([str(x) for x in cmd], cwd=cwd, env=env, check=True)
+    subprocess.run([str(x) for x in cmd], cwd=cwd, env=env, check=True, timeout=timeout)
 
 
 def main():
@@ -134,8 +134,8 @@ def main():
     run([java, '-version'], env=env)
     run([nsis, '/VERSION'])
     # Tests use checkout sources; verify the actual assembled payload separately.
-    run([py, '-X', 'utf8', '-E', '-s', '-B', '-m', 'unittest', 'discover', '-s', 'tests', '-v'], env=env)
-    run([py, '-X', 'utf8', '-E', '-s', '-B', '-m', 'unittest', '-v', 'test_studio_dev', 'test_desktop_helpers', 'test_ocr_dev'], env={**env, 'PDFPULITO_REQUIRE_OCR':'1'})
+    run([py, '-X', 'utf8', '-E', '-s', '-B', '-m', 'unittest', 'discover', '-s', 'tests', '-v'], env=env, timeout=300)
+    run([py, '-X', 'utf8', '-E', '-s', '-B', '-m', 'unittest', '-v', 'test_studio_dev', 'test_desktop_helpers', 'test_ocr_dev', 'test_polish_dev'], env={**env, 'PDFPULITO_REQUIRE_OCR':'1'})
     run([py, '-X', 'utf8', '-E', '-s', '-B', 'diagnostics.py'], cwd=payload, env=env)
     # Compile project-owned launcher and setup from source; never reuse binaries from a prior release.
     windows = ROOT / 'windows'

@@ -4,11 +4,12 @@ from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import Mock
 from app import App,PagePlan
+from studio_tools import PlanHistory
 
 class RotationCallbackTests(unittest.TestCase):
     def test_controls_preserve_per_page_rules_and_reset(self):
         path=Path("test.pdf"); other=Path("other.pdf")
-        fake=SimpleNamespace(busy=False,preview_busy=False,page_count=4,
+        fake=SimpleNamespace(plan_history=PlanHistory(),busy=False,preview_busy=False,page_count=4,
             list=SimpleNamespace(curselection=lambda:(0,)),
             page=SimpleNamespace(get=lambda:2),files=[path,other],
             plans={path:PagePlan("1-3","4","1:180"),other:PagePlan(rotations="1:270")},

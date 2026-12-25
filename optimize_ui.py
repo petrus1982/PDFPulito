@@ -2,8 +2,9 @@
 from dataclasses import fields,asdict
 from pathlib import Path
 import queue, threading
-from ui_i18n import tk
+from ui_i18n import tk, studio_colors
 from ui_i18n import ttk,filedialog,messagebox,RangeEntry
+from version import VERSION
 from i18n import tr
 from PIL import Image,ImageTk
 from optimize import Options,PRESETS,PAPER,discover,plan_batch,preview,run_batch
@@ -24,6 +25,7 @@ def margins_from_selection(x0,y0,x1,y1,display_box,physical_size):
 class Optimizer(tk.Toplevel):
     def __init__(self,parent,paths=()):
         super().__init__(parent)
+        self.colors=studio_colors(parent); self.configure(bg=self.colors["bg"])
         self.title("PDFPulito · Ottimizza PDF");self.geometry("1150x790");self.minsize(975,650)
         self.transient(parent);self.protocol("WM_DELETE_WINDOW",self.close)
         self.paths=[];self.controls=[];self.events=queue.Queue();self.abort=threading.Event()
@@ -53,13 +55,13 @@ class Optimizer(tk.Toplevel):
     def section(self,parent,text):
         ttk.Label(parent,text=text,font=("Segoe UI",12,"bold")).pack(anchor="w",pady=(9,3))
     def build(self):
-        head=tk.Frame(self,bg="#163448");head.pack(fill="x")
-        tk.Label(head,text="Ottimizza PDF",bg="#163448",fg="white",font=("Segoe UI",22,"bold")).pack(side="left",padx=18,pady=11)
-        tk.Label(head,text="PDFPulito 1.1.0 · Offline",bg="#163448",fg="#bde3de",font=("Segoe UI",10)).pack(side="right",padx=18)
+        head=tk.Frame(self,bg=self.colors["card"]);head.pack(fill="x")
+        tk.Label(head,text="Ottimizza PDF",bg=self.colors["card"],fg=self.colors["text"],font=("Segoe UI",22,"bold")).pack(side="left",padx=18,pady=11)
+        tk.Label(head,text=f"PDFPulito {VERSION} · Offline",bg=self.colors["card"],fg=self.colors["muted"],font=("Segoe UI",10)).pack(side="right",padx=18)
         main=ttk.Frame(self,padding=10);main.pack(fill="both",expand=True)
         sidebar=ttk.Frame(main,width=360);sidebar.pack(side="left",fill="y",padx=(0,10));sidebar.pack_propagate(False)
         sc=ttk.Scrollbar(sidebar,orient="vertical");sc.pack(side="right",fill="y")
-        c=tk.Canvas(sidebar,background="#edf1f5",highlightthickness=0,yscrollcommand=sc.set);c.pack(side="left",fill="both",expand=True);sc.config(command=c.yview)
+        c=tk.Canvas(sidebar,background=self.colors["bg"],highlightthickness=0,yscrollcommand=sc.set);c.pack(side="left",fill="both",expand=True);sc.config(command=c.yview)
         side=ttk.Frame(c,padding=(3,0,8,0));win=c.create_window(0,0,anchor="nw",window=side)
         side.bind("<Configure>",lambda e:c.configure(scrollregion=c.bbox("all")));c.bind("<Configure>",lambda e:c.itemconfigure(win,width=e.width))
         self.section(side,"Profili")
@@ -102,7 +104,7 @@ class Optimizer(tk.Toplevel):
         self.btn(queuebar,"Rimuovi",self.remove,"left")
         recursive=ttk.Checkbutton(queuebar,text="Sottocartelle",variable=self.recursive);recursive.pack(side="left",padx=5);self.controls.append(recursive)
         qframe=ttk.Frame(right);qframe.pack(fill="x",pady=4)
-        self.list=tk.Listbox(qframe,height=4,selectmode="extended",exportselection=False,bg="white",fg="#253449")
+        self.list=tk.Listbox(qframe,height=4,selectmode="extended",exportselection=False,bg=self.colors["card"],fg=self.colors["text"],selectbackground=self.colors["selected"],selectforeground=self.colors["text"])
         sb=ttk.Scrollbar(qframe,orient="vertical",command=self.list.yview);self.list.config(yscrollcommand=sb.set)
         self.list.pack(side="left",fill="both",expand=True);sb.pack(side="right",fill="y")
         self.list.bind("<<ListboxSelect>>",self.selection)
@@ -119,11 +121,11 @@ class Optimizer(tk.Toplevel):
         self.canvases=[]
         for i,label in enumerate(("Originale · area mantenuta","Dopo ritaglio e formato")):
             ttk.Label(panes,text=label,font=("Segoe UI",10,"bold")).grid(row=0,column=i,sticky="ew",padx=3)
-            panel=tk.Canvas(panes,bg="#dce4e9",highlightthickness=0,width=220,height=170);panel.grid(row=1,column=i,sticky="nsew",padx=3,pady=3)
+            panel=tk.Canvas(panes,bg=self.colors["preview"],highlightthickness=0,width=220,height=170);panel.grid(row=1,column=i,sticky="nsew",padx=3,pady=3)
             panel.bind("<Configure>",lambda e:self.draw());self.canvases.append(panel)
         self.canvases[0].bind("<Button-1>",self.drag_start);self.canvases[0].bind("<B1-Motion>",self.drag_move);self.canvases[0].bind("<ButtonRelease-1>",self.drag_end)
         ttk.Label(right,text="Anteprima geometrica: non stima la qualità JPEG finale. Verifica prima di ritagliare.",wraplength=740).pack(anchor="w")
-        self.log=tk.Text(right,height=4,wrap="word",state="disabled",font=("Segoe UI",9),bg="white",fg="#253449");self.log.pack(fill="x",pady=(4,0))
+        self.log=tk.Text(right,height=4,wrap="word",state="disabled",font=("Segoe UI",9),bg=self.colors["card"],fg=self.colors["text"],selectbackground=self.colors["selected"],selectforeground=self.colors["text"]);self.log.pack(fill="x",pady=(4,0))
         footer=ttk.Frame(self,padding=(13,5,13,10));footer.pack(fill="x")
         ttk.Label(footer,textvariable=self.status,wraplength=1050).pack(anchor="w")
         ttk.Progressbar(footer,maximum=100,variable=self.percent).pack(fill="x",pady=4)

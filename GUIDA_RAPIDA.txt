@@ -1,8 +1,13 @@
-PDFPulito 1.1.0 • Pietro Morena
-Software gratuito, offline, licenza GNU AGPL v3.
+PDFPulito 1.2.0-dev • Pietro Morena
+Software gratuito, offline, licenza GNU AGPL v3. Versione di sviluppo, non ancora pubblicata. La stabile 1.1.0 rimane invariata.
 
 ## Lingua dell’interfaccia
 Usa Lingua / Language nella barra superiore. Italiano, English o Sistema (automatico); la preferenza viene salvata per l’utente Windows. Il cambio immediato riavvia l’interfaccia e azzera la coda non salvata. La lingua OCR è indipendente.
+
+## Studio: novità della versione in sviluppo
+Seleziona Sistema, Chiaro o Scuro. Imposta la scala 100–200% e riavvia: lo spazio disponibile può limitare la scala effettiva. Trascina PDF nella finestra o premi Ctrl+O; la coda non parte da sola.
+Salva sessione crea un nuovo JSON con percorsi locali, profilo, pagine e destinazione; conserva il file in privato. Apri sessione verifica dimensione e data di modifica dei sorgenti. Salva prima di cambiare lingua. Annulla/Ripeti modifica solo il piano pagine, non i PDF già esportati. Ctrl+S salva la sessione, F6/Maiusc+F6 cambia area e Ctrl+PagSu/PagGiù cambia pagina.
+Seleziona una miniatura; usa Analizza qualità per ottenere suggerimenti da confermare e Stima dimensione per un campione di massimo cinque pagine. La stima non è una garanzia. Verifica prima l'anteprima e, dopo l'elaborazione, l'intero risultato.
 
 ## 1. Pulire e restaurare scansioni
 Aggiungi i PDF o una cartella. Scegli un profilo, ad esempio Scansione standard, e controlla il confronto Originale / Dopo la pulizia con F5. Regola contrasto, nitidezza, fondo, ombre e bordi soltanto se necessario. Mantieni attiva la conservazione del testo digitale per evitare rasterizzazioni inutili.
@@ -10,7 +15,7 @@ Seleziona le pagine da pulire o eliminare. Per pagine inclinate usa Raddrizza; p
 Scegli la destinazione e avvia. Il risultato ha suffisso _pulito e non sovrascrive il sorgente. Controlla sempre timbri, firme visibili, fotografie e annotazioni prima di usare i filtri.
 
 ## 2. OCR e ricerca
-Attiva OCR integrato per rendere ricercabili le pagine elaborate (italiano, inglese, entrambi). Il riconoscimento non è infallibile; controlla testi e numeri.
+Attiva OCR integrato per rendere ricercabili le pagine elaborate (italiano, inglese, entrambi). Il riconoscimento non è infallibile; controlla testi e numeri. Con Ottimizza riconoscimento OCR la normalizzazione aiuta il riconoscimento senza applicarla all’immagine visibile; può rallentare il lavoro. Non è attiva per impostazione predefinita.
 Centro documenti consente ricerca letterale in più file, anche OCR su pagine senza testo, estrazione TXT, inventario, duplicati SHA-256, modifica dei metadati descrittivi e segnalibri, divisione per segnalibri, coda di lavoro.
 L'OCR di ricerca non rilegge le immagini nelle pagine che contengono già testo. I duplicati non vengono eliminati automaticamente.
 
@@ -39,3 +44,6 @@ Lascia sufficiente spazio libero per file intermedi, risultati e sorgenti. Non s
 Premi Diagnostica… per provare PDF, OCR italiano e inglese e, nella modalità completa, PDF/A-2b con veraPDF sul PC. Usa esclusivamente dati di prova sintetici, senza aprire documenti personali. Se necessario esporta un JSON di diagnosi e condividilo solo dopo averlo controllato.
 L'installer e l'eseguibile non sono firmati. Verifica provenienza e hash SHA-256. Non aggirare blocchi di sicurezza aziendali. Per la portable estrai TUTTA la cartella; non spostare soltanto l'EXE.
 Tutti i dettagli, le limitazioni e gli esempi CLI sono nel README.md incluso. Nessun account o servizio a pagamento è richiesto.
+
+## Collaudo personale Windows 11
+Usa solo copie di prova, con destinazione separata; prova italiano/inglese, chiaro/scuro, rotazione, OCR, salvataggio sessione, interruzione e ripresa. Verifica che il risultato si apra e sia ricercabile, che gli originali non cambino e che disinstallare la versione dev non tocchi la stabile o i documenti. Se un controllo di sicurezza blocca il file, non aggirarlo: segnala l’errore.

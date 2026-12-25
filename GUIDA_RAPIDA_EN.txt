@@ -1,8 +1,13 @@
-PDFPulito 1.1.0 • Pietro Morena
-Free, offline software, licensed under GNU AGPL v3.
+PDFPulito 1.2.0-dev • Pietro Morena
+Free, offline software, licensed under GNU AGPL v3. Unpublished development version; the stable 1.1.0 remains unchanged.
 
 ## Interface language
 Use Lingua / Language in the top bar. Choose Italiano, English or System (automatic). Your preference is saved per Windows user. Applying immediately restarts the interface and clears unsaved queue/settings. OCR language is independent.
+
+## Studio: new development features
+Choose System, Light or Dark. Set the 100–200% interface scale and restart: available screen space may limit effective scaling. Drop PDFs into the window or press Ctrl+O; the queue does not start automatically.
+Save session creates a new JSON with local paths, profile, page plan and destination; keep it private. Open session checks source sizes and modification times. Save before changing language. Undo/redo affects only the page plan, not previously exported files. Ctrl+S saves a session, F6/Shift+F6 switches panes and Ctrl+PageUp/PageDown changes pages.
+Choose a thumbnail; Assess quality gives suggestions to confirm and Estimate size samples up to five retained pages. The estimate is not a guarantee. Review the preview and the complete processed output.
 
 ## 1. Clean and restore scans
 Add PDFs or a folder. Choose a profile such as Standard scan and check Original / After cleaning with F5. Adjust contrast, sharpness, background, shadows and borders only when needed. Keep digital text preservation enabled to avoid unnecessary rasterization.
@@ -10,7 +15,7 @@ Select pages to clean or delete. For skewed pages use Straighten; for rotated pa
 Choose a destination and start. Results have the _pulito suffix and never overwrite the source. Always check stamps, visible signatures, photographs and annotations before using filters.
 
 ## 2. OCR and search
-Enable built-in OCR to make processed pages searchable (Italian, English or both). Recognition is not infallible; check text and numbers.
+Enable built-in OCR to make processed pages searchable (Italian, English or both). Recognition is not infallible; check text and numbers. Optimize OCR recognition normalizes illumination for recognition without applying it to the visible image; it may slow processing and is disabled by default.
 Document center supports literal search across files, optional OCR on pages without text, TXT extraction, inventory, SHA-256 duplicates, descriptive metadata and bookmark editing, split by bookmarks, and a job queue.
 Search OCR does not reread images on pages already containing text. Duplicates are not removed automatically.
 
@@ -39,3 +44,6 @@ Allow sufficient free space for intermediate files, results and sources. Do not 
 Click Diagnostics… to test PDF processing, Italian and English OCR and, in full mode, PDF/A-2b with veraPDF on your PC. Only synthetic test data is used; no personal documents are opened. If needed, export a diagnostic JSON and inspect it before sharing.
 The installer and executable are unsigned. Verify origin and SHA-256. Do not bypass corporate security restrictions. For portable use, extract the ENTIRE folder, not only the EXE.
 The full English manual, limitations and CLI examples are included in README_EN.md. No account or paid service is required.
+
+## Personal Windows 11 acceptance test
+Use synthetic or disposable copies and a separate output folder; test Italian/English, light/dark, rotation, OCR, sessions, interruption and resume. Verify outputs open and are searchable, originals remain unchanged, and uninstalling the development build does not touch the stable build or documents. If a security check blocks a file, do not bypass it; report the error.
