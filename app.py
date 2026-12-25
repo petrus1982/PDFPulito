@@ -1,5 +1,5 @@
-"""PDFPulito desktop interface, Italian."""
-import dataclasses, queue, threading, time
+"""PDFPulito Studio desktop interface (Italian / English)."""
+import dataclasses, queue, threading, time, sys, json, os, tempfile, math
 from pathlib import Path
 from ui_i18n import tk
 from ui_i18n import ttk, filedialog, messagebox, simpledialog
@@ -8,9 +8,64 @@ import pymupdf as pdf
 from engine import Settings, PagePlan, process, preview, Cancelled, is_encrypted_pdf
 
 from version import VERSION
+from studio_tools import PlanHistory, save_session, load_session, inspect_page, estimate_size, update_history, read_history
 from i18n import (tr, language, load_preference, save_preference, resolve_language,
-                  initialize_language, normalize_range, range_display)
+                  initialize_language, normalize_range, range_display, preference_path)
 ASSETS=Path(__file__).resolve().parent/"assets"
+STUDIO_THEMES={
+    "light":dict(bg="#f3f5f9",card="#ffffff",raised="#edf1f7",text="#17243a",muted="#5f6e81",line="#dce2eb",accent="#176ad5",button="#ffffff",active="#1259b4",selected="#e6f0ff",preview="#e1e6ed",disabled="#d9e1eb",disabled_text="#546476"),
+    "dark":dict(bg="#111925",card="#172231",raised="#1c2a3b",text="#e7edf5",muted="#a4b4c8",line="#304055",accent="#69aaff",button="#10243e",active="#9ac8ff",selected="#243b58",preview="#0d1521",disabled="#304055",disabled_text="#9eafc5"),
+}
+THEME_CHOICES=("auto","light","dark")
+def windows_theme():
+    if sys.platform=="win32":
+        try:
+            import winreg
+            with winreg.OpenKey(winreg.HKEY_CURRENT_USER,r"Software\Microsoft\Windows\CurrentVersion\Themes\Personalize") as key:
+                light,_=winreg.QueryValueEx(key,"AppsUseLightTheme")
+            return "light" if light else "dark"
+        except (OSError,ValueError,TypeError):
+            pass
+    return "light"
+def theme_path():
+    return preference_path().with_name("studio_appearance.json")
+def load_theme():
+    try:
+        p=theme_path()
+        if p.stat().st_size>65536:return "auto"
+        value=json.loads(p.read_text(encoding="utf-8")).get("theme")
+        return value if value in THEME_CHOICES else "auto"
+    except (OSError,ValueError,AttributeError,TypeError):
+        return "auto"
+def save_theme(value):
+    if value not in THEME_CHOICES:raise ValueError("Invalid appearance")
+    p=theme_path();p.parent.mkdir(parents=True,exist_ok=True)
+    fd,tmp=tempfile.mkstemp(prefix=".studio-",suffix=".json",dir=p.parent)
+    try:
+        with os.fdopen(fd,"w",encoding="utf-8") as f:json.dump({"theme":value},f)
+        os.replace(tmp,p)
+    finally:
+        try:os.unlink(tmp)
+        except FileNotFoundError:pass
+def thumbnail_pages(total,current,limit=4):
+    """Bounded neighborhood; do not enumerate a very large document."""
+    if total<=0:return ()
+    current=max(1,min(total,current)); limit=max(1,min(6,limit))
+    start=max(1,min(current-1,total-limit+1))
+    return tuple(range(start,min(total+1,start+limit)))
+def render_thumbnails(path,pages):
+    """Read-only, bounded bitmap previews. No OCR, changes, or Tk operations."""
+    result={}
+    with pdf.open(path) as doc:
+        if not doc.is_pdf or is_encrypted_pdf(doc):return result
+        for n in pages:
+            if not 1<=n<=len(doc):continue
+            page=doc[n-1];rect=page.rect
+            if not all(math.isfinite(x) and x>0 for x in (rect.width,rect.height)):continue
+            scale=min(82/rect.width,108/rect.height,1.0)
+            pix=page.get_pixmap(matrix=pdf.Matrix(scale,scale),colorspace=pdf.csRGB,alpha=False)
+            result[n]=Image.frombytes("RGB",(pix.width,pix.height),pix.samples)
+    return result
 class PagePlanDialog(simpledialog.Dialog):
     def __init__(self,parent,plan,total):
         self.plan=plan; self.total=total
@@ -54,13 +109,13 @@ class App(tk.Tk):
         super().__init__()
         self.restart_language=None
         self.title("PDFPulito • "+VERSION)
-        self.geometry("1280x820"); self.minsize(980,670)
-        self.configure(bg="#edf1f5")
+        self.geometry(f"{min(1480,self.winfo_screenwidth()-35)}x{min(900,self.winfo_screenheight()-70)}")
+        self.minsize(min(1100,self.winfo_screenwidth()-35),min(700,self.winfo_screenheight()-70))
         self.protocol("WM_DELETE_WINDOW",self.close)
-        self.files=[]; self.plans={}; self.events=queue.Queue(); self.stop=threading.Event()
+        self.files=[]; self.plans={}; self.plan_history=PlanHistory(); self.events=queue.Queue(); self.stop=threading.Event()
         self.busy=False; self.preview_busy=False; self.images=[]; self.preview_images=None
         self.preview_resize_job=None; self.page_count=0; self.started=0
-        self.zoom=tk.StringVar(value="Adatta"); self.compare_mode=tk.StringVar(value="Affiancate"); self.compare_original=False; self.common_scale=tk.BooleanVar(value=True); self.metrics=tk.StringVar(value="Nessun documento")
+        self.zoom=tk.StringVar(value="Adatta"); self.compare_mode=tk.StringVar(value="Alternata"); self.compare_original=False; self.common_scale=tk.BooleanVar(value=True); self.metrics=tk.StringVar(value="Nessun documento")
         self.plan_label=tk.StringVar(value="Pagine: aggiungi un PDF.")
         self.rotation_label=tk.StringVar(value="Orientamento: nessun documento")
         self.progress_label=tk.StringVar(value="0%"); self.mode_label=tk.StringVar(value="Colore")
@@ -74,32 +129,109 @@ class App(tk.Tk):
                  else tk.StringVar(value=getattr(self.settings,f.name))) for f in dataclasses.fields(Settings)}
         self.directory=tk.StringVar(value=""); self.page=tk.IntVar(value=1); self.status=tk.StringVar(value="Aggiungi un PDF per iniziare.")
         self.percent=tk.DoubleVar(); self.preset=tk.StringVar(value="Scansione standard"); self.controls=[]
-        style=ttk.Style(self); style.theme_use("clam")
-        style.configure("TFrame",background="#edf1f5")
-        style.configure("TLabel",background="#edf1f5",foreground="#253449",font=("Segoe UI",10))
-        style.configure("TCheckbutton",background="#edf1f5",foreground="#253449")
-        style.configure("TButton",font=("Segoe UI",10),padding=6)
-        style.configure("Accent.TButton",background="#087f76",foreground="white",font=("Segoe UI",10,"bold"))
-        style.map("Accent.TButton",background=[("active","#096b65"),("disabled","#9eabb0")])
+        self.style=ttk.Style(self)
+        self.theme=load_theme(); self.colors=STUDIO_THEMES["light"]
+        self._theme_job=None;self._thumb_job=None;self._thumb_generation=0;self._thumb_running=False;self._thumb_pending=None
+        self._thumb_refs=[];self._thumb_request=None
+        self.apply_appearance(self.theme)
         self.build()
-        self.page.trace_add("write",lambda *a:(self.update_rotation_label(),self.mark_preview_stale()))
+        self.apply_appearance(self.theme)
+        self.set_compare_mode()
+        self.compare_button.configure(state="normal")
+        self.page.trace_add("write",lambda *a:(self.update_rotation_label(),self.mark_preview_stale(),self.schedule_thumbnails()))
         for v in self.vars.values(): v.trace_add("write",lambda *a:self.mark_preview_stale())
         self._poll_job=self.after(100,self.poll)
+        self._theme_job=self.after(4000,self.check_system_theme)
         self.bind("<Control-o>",lambda e:self.add() if not self.busy else None)
         self.bind("<F5>",lambda e:self.start_preview())
+        self.bind("<Control-z>",lambda e:self.undo_plan() if not isinstance(e.widget,(tk.Entry,ttk.Entry,tk.Text,ttk.Spinbox,ttk.Combobox)) else None)
+        self.bind("<Control-y>",lambda e:self.redo_plan() if not isinstance(e.widget,(tk.Entry,ttk.Entry,tk.Text,ttk.Spinbox,ttk.Combobox)) else None)
+        self.bind("<Control-s>",lambda e:self.save_studio_session())
         self.bind("<F1>",lambda e:self.instructions() if not (self.busy or self.preview_busy) else None)
 
+    def apply_appearance(self,value,persist=False):
+        if value not in THEME_CHOICES:value="auto"
+        self.theme=value; self.appearance=windows_theme() if value=="auto" else value
+        c=STUDIO_THEMES[self.appearance]; self.colors=c
+        s=self.style;s.theme_use("clam")
+        self.configure(bg=c["bg"])
+        s.configure(".",font=("Segoe UI",10),background=c["bg"],foreground=c["text"],bordercolor=c["line"],lightcolor=c["line"],darkcolor=c["line"])
+        s.configure("TFrame",background=c["bg"])
+        s.configure("Card.TFrame",background=c["card"])
+        s.configure("TLabel",background=c["bg"],foreground=c["text"])
+        for name,fg,size,weight in (("Card.TLabel","text",10,"normal"),("Brand.TLabel","text",17,"bold"),("Muted.TLabel","muted",9,"normal"),("Section.TLabel","text",12,"bold")):
+            s.configure(name,background=c["card"] if name in ("Card.TLabel","Brand.TLabel") else c["bg"],foreground=c[fg],font=("Segoe UI",size,weight))
+        s.configure("TButton",background=c["card"],foreground=c["text"],padding=(8,5),bordercolor=c["line"],relief="flat")
+        s.map("TButton",background=[("disabled",c["disabled"]),("active",c["selected"])],foreground=[("disabled",c["disabled_text"])])
+        s.configure("Accent.TButton",background=c["accent"],foreground=c["button"],bordercolor=c["accent"],font=("Segoe UI",10,"bold"))
+        s.map("Accent.TButton",background=[("disabled",c["disabled"]),("active",c["active"])],foreground=[("disabled",c["disabled_text"]),("active",c["button"])])
+        s.configure("Thumb.TButton",padding=3,anchor="center")
+        s.configure("ThumbActive.TButton",background=c["selected"],foreground=c["text"],bordercolor=c["accent"],padding=3,anchor="center")
+        for st in ("TCheckbutton","TRadiobutton"):
+            s.configure(st,background=c["bg"],foreground=c["text"],indicatorbackground=c["card"])
+            s.map(st,background=[("active",c["bg"])],foreground=[("disabled",c["disabled_text"])],indicatorbackground=[("selected",c["accent"]),("!selected",c["card"])])
+        for st in ("TEntry","TCombobox","TSpinbox"):
+            s.configure(st,fieldbackground=c["card"],background=c["raised"],foreground=c["text"],insertcolor=c["text"],arrowcolor=c["text"])
+            s.map(st,fieldbackground=[("disabled",c["disabled"]),("readonly",c["card"])],foreground=[("disabled",c["disabled_text"]),("readonly",c["text"])])
+        s.configure("Treeview",background=c["card"],fieldbackground=c["card"],foreground=c["text"],rowheight=27)
+        s.configure("Treeview.Heading",background=c["raised"],foreground=c["text"])
+        s.map("Treeview",background=[("selected",c["selected"])],foreground=[("selected",c["text"])])
+        s.configure("TNotebook",background=c["bg"]);s.configure("TNotebook.Tab",background=c["raised"],foreground=c["text"])
+        s.map("TNotebook.Tab",background=[("selected",c["card"])])
+        s.configure("TScrollbar",background=c["raised"],troughcolor=c["bg"],arrowcolor=c["text"])
+        s.configure("Horizontal.TProgressbar",background=c["accent"],troughcolor=c["raised"],thickness=10)
+        s.configure("Horizontal.TScale",background=c["bg"],troughcolor=c["raised"])
+        for key in ("background","foreground","selectBackground","selectForeground"):
+            self.option_add("*TCombobox*Listbox."+key,c[dict(background="card",foreground="text",selectBackground="selected",selectForeground="text")[key]])
+        if hasattr(self,"list"):self.list.configure(bg=c["card"],fg=c["text"],selectbackground=c["selected"],selectforeground=c["text"],highlightbackground=c["line"])
+        if hasattr(self,"settings_canvas"):self.settings_canvas.configure(bg=c["bg"])
+        for panel in getattr(self,"panels",[]):panel.configure(bg=c["preview"])
+        for label in getattr(self,"preview_headers",[]):label.configure(bg=c["raised"],fg=c["text"])
+        if hasattr(self,"theme_choice"):self.theme_choice.set({"auto":"Sistema","light":"Chiaro","dark":"Scuro"}[value])
+        if hasattr(self,"panels"):self.draw_previews()
+        if persist:
+            try:save_theme(value)
+            except OSError as exc:self.status.set(str(exc))
+    def check_system_theme(self):
+        if self.theme=="auto" and windows_theme()!=self.appearance:self.apply_appearance("auto")
+        self._theme_job=self.after(4000,self.check_system_theme)
     def build(self):
-        head=tk.Frame(self,bg="#163448",height=75); head.pack(fill="x"); head.pack_propagate(False)
-        if self.brand_image: tk.Label(head,image=self.brand_image,bg="#163448").pack(side="left",padx=(18,7))
-        tk.Label(head,text="PDFPulito",font=("Segoe UI",24,"bold"),bg="#163448",fg="white").pack(side="left",padx=(0,22))
-        tk.Label(head,text="Pulizia, restauro e ottimizzazione PDF",font=("Segoe UI",11),bg="#163448",fg="#c7dce5").pack(side="left")
-        tk.Label(head,text="v"+VERSION+"  •  Offline",font=("Segoe UI",10),bg="#163448",fg="#a6e3db").pack(side="right",padx=22)
-        self.btn(head,"Lingua / Language",self.choose_language).pack(side="right",padx=(8,0))
-        body=ttk.Frame(self,padding=14); body.pack(fill="both",expand=True)
-        sidebar=ttk.Frame(body,width=360); sidebar.pack(side="left",fill="y",padx=(0,15)); sidebar.pack_propagate(False)
+        head=ttk.Frame(self,style="Card.TFrame",padding=(13,9));head.pack(fill="x")
+        if self.brand_image: ttk.Label(head,image=self.brand_image,style="Card.TLabel").pack(side="left",padx=(0,8))
+        ttk.Label(head,text="PDFPulito Studio",style="Brand.TLabel").pack(side="left",padx=(0,14))
+        ttk.Label(head,text="Studio documenti",style="Card.TLabel").pack(side="left")
+        ttk.Label(head,text="v"+VERSION+" · Offline",style="Card.TLabel").pack(side="right",padx=(8,0))
+        self.btn(head,"Lingua / Language",self.choose_language).pack(side="right",padx=4)
+        self.theme_choice=tk.StringVar(value="Sistema")
+        appearance=ttk.Combobox(head,textvariable=self.theme_choice,values=["Sistema","Chiaro","Scuro"],state="readonly",width=10)
+        appearance.pack(side="right",padx=4)
+        appearance.bind("<<ComboboxSelected>>",lambda e:self.apply_appearance({"Sistema":"auto","Chiaro":"light","Scuro":"dark"}[self.theme_choice.get()],True))
+        toolstrip=ttk.Frame(self,padding=(11,6));toolstrip.pack(fill="x")
+        actions=(("Aggiungi PDF",self.add),("Aggiungi cartella…",self.add_folder),("Centro documenti…",self.open_document_studio),("Archivio e sicurezza…",self.open_security_studio),("Stampa professionale…",self.open_print_studio),("Ottimizza PDF…",self.open_optimizer),("Organizza pagine…",self.open_organizer),("Salva sessione…",self.save_studio_session),("Apri sessione…",self.load_studio_session),("Cronologia…",self.show_history))
+        for i,(label,action) in enumerate(actions):
+            self.btn(toolstrip,label,action).grid(row=i//5,column=i%5,sticky="ew",padx=(0,3),pady=2)
+        for i in range(5):toolstrip.columnconfigure(i,weight=1)
+        body=ttk.Frame(self,padding=(10,5,10,5)); body.pack(fill="both",expand=True)
+        docs=ttk.Frame(body,width=196);docs.pack(side="left",fill="y",padx=(0,10));docs.pack_propagate(False)
+        self.section(docs,"Documenti")
+        self.list=tk.Listbox(docs,height=5,font=("Segoe UI",10),selectmode="browse",exportselection=False,relief="flat",highlightthickness=1)
+        self.list.pack(fill="x");self.list.bind("<<ListboxSelect>>",self.selection)
+        self.btn(docs,"Rimuovi",self.remove).pack(fill="x",pady=(4,0))
+        ttk.Label(docs,textvariable=self.metrics,wraplength=184).pack(anchor="w",pady=(4,0))
+        self.btn(docs,"Seleziona pagine…",self.edit_plan).pack(fill="x",pady=(5,0))
+        ttk.Label(docs,textvariable=self.plan_label,wraplength=184).pack(anchor="w",pady=(3,0))
+        undo=ttk.Frame(docs);undo.pack(fill="x",pady=5)
+        self.btn(undo,"Annulla",self.undo_plan).pack(side="left",expand=True,fill="x")
+        self.btn(undo,"Ripeti",self.redo_plan).pack(side="left",expand=True,fill="x")
+        self.section(docs,"Pagine")
+        self.thumb_panel=ttk.Frame(docs);self.thumb_panel.pack(fill="both",expand=True)
+        self.thumb_grid=ttk.Frame(self.thumb_panel);self.thumb_grid.pack(fill="x")
+        for n in range(2):self.thumb_grid.columnconfigure(n,weight=1,uniform="thumb")
+        self.thumb_hint=ttk.Label(self.thumb_panel,text="Aggiungi un PDF per vedere le miniature.",style="Muted.TLabel",wraplength=184)
+        self.thumb_hint.pack(anchor="w",pady=(7,0))
+        sidebar=ttk.Frame(body,width=330); sidebar.pack(side="right",fill="y",padx=(10,0)); sidebar.pack_propagate(False)
         # Scrollable sidebar fits smaller screens.
-        canvas=tk.Canvas(sidebar,background="#edf1f5",highlightthickness=0); scroll=ttk.Scrollbar(sidebar,orient="vertical",command=canvas.yview)
+        canvas=tk.Canvas(sidebar,background=self.colors["bg"],highlightthickness=0); self.settings_canvas=canvas; scroll=ttk.Scrollbar(sidebar,orient="vertical",command=canvas.yview)
         scroll.pack(side="right",fill="y"); canvas.pack(side="left",fill="both",expand=True); canvas.configure(yscrollcommand=scroll.set)
         side=ttk.Frame(canvas,padding=(3,0,9,0)); win=canvas.create_window(0,0,anchor="nw",window=side)
         side.bind("<Configure>",lambda e: canvas.configure(scrollregion=canvas.bbox("all")))
@@ -112,22 +244,10 @@ class App(tk.Tk):
             else: delta=-1 if e.delta>0 else 1
             canvas.yview_scroll(delta*3,"units")
             return "break"
-        self.section(side,"Documenti")
-        bar=ttk.Frame(side); bar.pack(fill="x",pady=4)
-        self.btn(bar,"Aggiungi PDF",self.add).pack(side="left",expand=True,fill="x",padx=(0,4))
-        self.btn(bar,"Rimuovi",self.remove).pack(side="left")
-        self.list=tk.Listbox(side,height=5,font=("Segoe UI",10),bg="white",fg="#253449",selectmode="browse",exportselection=False)
-        self.list.pack(fill="x"); self.list.bind("<<ListboxSelect>>",self.selection)
-        ttk.Label(side,textvariable=self.metrics,wraplength=310).pack(anchor="w",pady=(4,0))
-        self.btn(side,"Aggiungi cartella…",self.add_folder).pack(fill="x",pady=(4,0))
-        self.btn(side,"Centro documenti…",self.open_document_studio).pack(fill="x",pady=(4,0))
-        self.btn(side,"Archivio e sicurezza…",self.open_security_studio).pack(fill="x",pady=(4,0))
-        self.btn(side,"Stampa professionale…",self.open_print_studio).pack(fill="x",pady=(4,0))
-        self.btn(side,"Ottimizza PDF…",self.open_optimizer).pack(fill="x",pady=(4,0))
-        self.btn(side,"Organizza pagine…",self.open_organizer).pack(fill="x",pady=(4,0))
-        self.btn(side,"Seleziona pagine…",self.edit_plan).pack(fill="x",pady=(4,0))
-        ttk.Label(side,textvariable=self.plan_label,wraplength=310).pack(anchor="w",pady=(3,0))
-        self.section(side,"Impostazioni")
+        self.section(side,"Strumenti di pulizia")
+        quick=ttk.Frame(side);quick.pack(fill="x",pady=(0,5))
+        self.btn(quick,"Analizza qualità…",self.analyze_quality).pack(side="left",fill="x",expand=True,padx=(0,4))
+        self.btn(quick,"Stima dimensione…",self.estimate_output).pack(side="left",fill="x",expand=True)
         ttk.Label(side,text="Profilo").pack(anchor="w")
         c=ttk.Combobox(side,textvariable=self.preset,state="readonly",values=["Scansione standard","Restauro leggero / fotografie","Testo in bianco e nero","Archivio ad alta qualità","Stampa: fondo bianco","Restauro avanzato","Personalizzato"])
         c.pack(fill="x",pady=(2,6)); c.bind("<<ComboboxSelected>>",self.apply_preset); self.controls.append(c)
@@ -178,7 +298,7 @@ class App(tk.Tk):
         bind_scroll(side)
         right=ttk.Frame(body); right.pack(side="left",fill="both",expand=True)
         top=ttk.Frame(right); top.pack(fill="x")
-        ttk.Label(top,text="Anteprima comparativa",font=("Segoe UI",14,"bold")).pack(side="left")
+        ttk.Label(top,text="Anteprima comparativa",font=("Segoe UI",13,"bold")).pack(side="left")
         self.preview_button=ttk.Button(top,text="Aggiorna anteprima (F5)",command=self.start_preview); self.preview_button.pack(side="right")
         toolbar=ttk.Frame(right); toolbar.pack(fill="x",pady=(8,0))
         ttk.Button(toolbar,text="‹",width=3,command=lambda:self.step_page(-1)).pack(side="left")
@@ -217,9 +337,9 @@ class App(tk.Tk):
         for index,name in enumerate(("Originale","Dopo la pulizia")):
             wrapper=ttk.Frame(views); wrapper.grid(row=0,column=index,sticky="nsew",padx=3)
             wrapper.columnconfigure(0,weight=1); wrapper.rowconfigure(1,weight=1); self.preview_wrappers.append(wrapper)
-            label=tk.Label(wrapper,text=name,font=("Segoe UI",11,"bold"),bg="#d9e7eb" if index==0 else "#cfeee8",fg="#254350",anchor="w",padx=10,pady=7)
+            label=tk.Label(wrapper,text=name,font=("Segoe UI",11,"bold"),bg=self.colors["raised"],fg=self.colors["text"],anchor="w",padx=10,pady=7)
             label.grid(row=0,column=0,columnspan=2,sticky="ew"); self.preview_headers.append(label)
-            panel=tk.Canvas(wrapper,bg="#dce4e9",highlightthickness=0,width=240,height=250)
+            panel=tk.Canvas(wrapper,bg=self.colors["preview"],highlightthickness=0,width=180,height=250)
             sy=ttk.Scrollbar(wrapper,orient="vertical",command=panel.yview)
             sx=ttk.Scrollbar(wrapper,orient="horizontal",command=panel.xview)
             panel.configure(xscrollcommand=sx.set,yscrollcommand=sy.set)
@@ -240,6 +360,7 @@ class App(tk.Tk):
         self.stop_button.pack(side="right",padx=8)
         self.btn(actions,"Guida (F1)",self.instructions).pack(side="left")
         self.btn(actions,"Diagnostica…",self.diagnostics).pack(side="left",padx=6)
+        self.btn(actions,"Verifica aggiornamenti…",self.check_updates).pack(side="left",padx=4)
 
     def choose_language(self):
         if self.busy or self.preview_busy:return
@@ -261,7 +382,7 @@ class App(tk.Tk):
     def btn(self,parent,text,command):
         b=ttk.Button(parent,text=text,command=command); self.controls.append(b); return b
     def section(self,parent,text):
-        ttk.Label(parent,text=text,font=("Segoe UI",13,"bold")).pack(anchor="w",pady=(9,4))
+        ttk.Label(parent,text=text,style="Section.TLabel").pack(anchor="w",pady=(9,4))
     def combo(self,parent,label,key,values):
         row=ttk.Frame(parent); row.pack(fill="x",pady=3)
         ttk.Label(row,text=label).pack(side="left")
@@ -342,10 +463,10 @@ class App(tk.Tk):
         if self.busy or self.preview_busy:return
         sel=self.list.curselection()
         if sel:
-            i=sel[0]; self.plans.pop(self.files.pop(i),None); self.list.delete(i)
+            i=sel[0]; path=self.files.pop(i);self.plan_history.forget(path);self.plans.pop(path,None);self.list.delete(i)
             if self.files: self.list.selection_set(min(i,len(self.files)-1)); self.selection()
             else:
-                self.total_label.config(text=" / —"); self.page_count=0; self.metrics.set("Nessun documento"); self.plan_label.set("Pagine: aggiungi un PDF."); self.update_rotation_label(); self.preview_images=None; self.draw_previews()
+                self.total_label.config(text=" / —"); self.page_count=0; self.metrics.set("Nessun documento"); self.plan_label.set("Pagine: aggiungi un PDF."); self.update_rotation_label(); self.preview_images=None; self.draw_previews(); self.schedule_thumbnails()
     def selection(self,event=None):
         if self.busy or self.preview_busy:return
         sel=self.list.curselection()
@@ -359,9 +480,67 @@ class App(tk.Tk):
             self.page.set(1); self.page_entry.config(to=max(n,1)); self.total_label.config(text=f" / {n}")
             self.update_plan_label(path)
             self.preview_note.config(text=str(self.files[sel[0]]))
-            self.preview_images=None; self.draw_previews()
+            self.preview_images=None; self.draw_previews(); self.schedule_thumbnails()
         except Exception as e:
             self.page_count=0;self.total_label.config(text=" / —");self.metrics.set(f"{len(self.files)} file in coda · Selezione non leggibile");self.plan_label.set("Selezione non disponibile.");self.preview_images=None;self.draw_previews();self.update_rotation_label();self.preview_note.config(text=str(e));self.status.set(str(e))
+            self.schedule_thumbnails()
+    def schedule_thumbnails(self):
+        if not hasattr(self,"thumb_grid"):return
+        self._thumb_generation+=1
+        self._thumb_pending=None
+        if self._thumb_job:
+            try:self.after_cancel(self._thumb_job)
+            except tk.TclError:pass
+        self._thumb_job=self.after(130,self.request_thumbnails)
+    def request_thumbnails(self):
+        self._thumb_job=None
+        for w in self.thumb_grid.winfo_children():w.destroy()
+        self._thumb_refs=[];self._thumb_request=None
+        sel=self.list.curselection()
+        try:current=self.page.get()
+        except tk.TclError:current=1
+        if not sel or not self.page_count:
+            self.thumb_hint.configure(text="Aggiungi un PDF per vedere le miniature.");return
+        path=self.files[sel[0]]
+        pages=thumbnail_pages(self.page_count,current,limit=4 if self.winfo_height()>=780 else 2)
+        # A single worker and a single latest pending request bound resource use.
+        request=(self._thumb_generation,path,pages)
+        self._thumb_request=request
+        self.show_thumbnails(pages,current,{})
+        self.thumb_hint.configure(text="Caricamento miniature…")
+        self._thumb_pending=request
+        self.launch_thumbnails()
+    def launch_thumbnails(self):
+        if self._thumb_running or self._thumb_pending is None or self.busy or self.preview_busy:return
+        job=self._thumb_pending;self._thumb_pending=None;self._thumb_running=True
+        self.preview_busy=True;self.set_controls_enabled(False) # serialize all MuPDF access with preview/processing
+        def worker():
+            try:images=render_thumbnails(job[1],job[2])
+            except Exception:images={}
+            self.events.put(("studio_thumbnails",job,images))
+        threading.Thread(target=worker,daemon=True).start()
+    def show_thumbnails(self,pages,current,images):
+        for w in self.thumb_grid.winfo_children():w.destroy()
+        self._thumb_refs=[]
+        for i,n in enumerate(pages):
+            im=images.get(n)
+            kw={}
+            if im is not None:
+                pic=ImageTk.PhotoImage(im);self._thumb_refs.append(pic);kw.update(image=pic,compound="top")
+            button=ttk.Button(self.thumb_grid,text=str(n),style="ThumbActive.TButton" if n==current else "Thumb.TButton",command=lambda n=n:self.go_to_thumbnail(n),**kw)
+            if self.busy or self.preview_busy:button.configure(state="disabled")
+            button.grid(row=i//2,column=i%2,sticky="nsew",padx=2,pady=2)
+    def go_to_thumbnail(self,n):
+        if self.busy or self.preview_busy or not 1<=n<=self.page_count:return
+        self.page.set(n);self.start_preview()
+    def finish_thumbnails(self,job,images):
+        self._thumb_running=False;self.preview_busy=False
+        if self._thumb_request==job and job[0]==self._thumb_generation:
+            try:current=self.page.get()
+            except tk.TclError:current=1
+            self.show_thumbnails(job[2],current,images)
+            self.thumb_hint.configure(text="Miniature dell’originale." if images else "Miniature non disponibili.")
+        self.set_controls_enabled(not self.busy)
     def update_plan_label(self,path):
         plan=self.plans.get(path,PagePlan())
         count=len(plan.rotation_map(self.page_count))
@@ -399,7 +578,7 @@ class App(tk.Tk):
             elif absolute: mapping[index]=delta%360
             else: mapping[index]=(mapping.get(index,0)+delta)%360
             new=dataclasses.replace(plan,rotations=",".join(f"{i+1}:{v}" for i,v in sorted(mapping.items())))
-            self.plans[path]=new
+            self.plan_history.record(path,plan,new);self.plans[path]=new
             self.update_plan_label(path)
             self.start_preview()
         except (ValueError,tk.TclError) as e:
@@ -422,10 +601,100 @@ class App(tk.Tk):
                 total=len(d)
             dialog=PagePlanDialog(self,self.plans.get(path,PagePlan()),total)
             if dialog.result is not None:
-                self.plans[path]=dialog.result; self.update_plan_label(path)
+                self.plan_history.record(path,self.plans.get(path,PagePlan()),dialog.result);self.plans[path]=dialog.result; self.update_plan_label(path)
                 self.preview_images=None; self.draw_previews()
                 self.preview_note.config(text="Selezione aggiornata. Aggiorna l’anteprima.")
         except Exception as e: messagebox.showerror("Selezione pagine",str(e))
+    def _apply_plan_history(self,change):
+        if change is None:return
+        path,plan=change
+        if path not in self.plans:return
+        self.plans[path]=plan
+        sel=self.list.curselection()
+        if sel and self.files[sel[0]]==path:self.update_plan_label(path);self.mark_preview_stale()
+        self.status.set("Selezione pagine aggiornata.")
+    def undo_plan(self):
+        if not (self.busy or self.preview_busy):self._apply_plan_history(self.plan_history.undo())
+    def redo_plan(self):
+        if not (self.busy or self.preview_busy):self._apply_plan_history(self.plan_history.redo())
+    def save_studio_session(self):
+        if self.busy or self.preview_busy:return
+        target=filedialog.asksaveasfilename(parent=self,defaultextension=".json",filetypes=[("Sessione PDFPulito","*.json")])
+        if not target:return
+        try:save_session(target,self.files,self.plans,self.get_settings(),self.directory.get(),self.page.get());self.status.set("Sessione salvata.")
+        except Exception as e:messagebox.showerror("Sessione",str(e),parent=self)
+    def load_studio_session(self):
+        if self.busy or self.preview_busy:return
+        path=filedialog.askopenfilename(parent=self,filetypes=[("Sessione PDFPulito","*.json")])
+        if not path:return
+        try:files,plans,settings,directory,page=load_session(path)
+        except Exception as e:messagebox.showerror("Sessione",str(e),parent=self);return
+        if self.files and not messagebox.askyesno("Sessione","Sostituire la coda e le impostazioni correnti? Gli originali non saranno modificati.",parent=self):return
+        self.files=[];self.plans={};self.plan_history=PlanHistory();self.list.delete(0,"end")
+        self.page_count=0;self.preview_images=None;self.metrics.set("Nessun documento");self.plan_label.set("Pagine: aggiungi un PDF.");self.draw_previews()
+        for name,value in dataclasses.asdict(settings).items():self.vars[name].set(value)
+        self.mode_label.set({"color":"Colore","gray":"Scala di grigi","bw":"Bianco e nero"}[settings.mode]);self.preset.set("Personalizzato");self.directory.set(directory)
+        self.add_paths(files);self.plans.update(plans)
+        if self.files:self.update_plan_label(self.files[0]);self.page.set(min(page,max(1,self.page_count)))
+        self.schedule_thumbnails();self.status.set("Sessione aperta.")
+    def _studio_task(self,kind):
+        if self.busy or self.preview_busy or not self.list.curselection():return
+        path=self.files[self.list.curselection()[0]]
+        try:settings=self.get_settings();index=self.page.get()-1;plan=self.plans[path]
+        except Exception as e:messagebox.showerror("PDFPulito",str(e));return
+        if not 0<=index<self.page_count:return
+        self.stop.clear();self.set_busy(True);self.status.set("Analisi in corso…")
+        def worker():
+            try:
+                value=inspect_page(path,index,settings) if kind=="quality" else estimate_size(path,settings,plan,self.stop.is_set)
+                self.events.put(("studio_result",kind,value,None))
+            except Cancelled:self.events.put(("studio_result",kind,None,None))
+            except Exception as e:self.events.put(("studio_result",kind,None,str(e)))
+        threading.Thread(target=worker,daemon=True).start()
+    def analyze_quality(self):self._studio_task("quality")
+    def estimate_output(self):self._studio_task("estimate")
+    def _show_studio_result(self,kind,value,error):
+        self.set_busy(False)
+        if error:messagebox.showerror("PDFPulito",error,parent=self);self.status.set("Operazione non completata.");return
+        if value is None or self.stop.is_set():self.status.set("Analisi interrotta.");return
+        self.status.set("Analisi completata.")
+        if kind=="estimate":
+            msg=tr("Stima indicativa basata su un campione di pagine; il risultato può variare.")+f"\n{value['samples']}/{value['total']} · {value['estimated_bytes']/1e6:.2f} MB"
+            messagebox.showinfo("Stima dimensione",msg,parent=self);return
+        msg=tr(value['label'])+f"\n{tr('Luminosità del fondo')}: {value['background']}/255\n{tr('Contrasto')}: {value['contrast']}/255\n{tr('Irregolarità del bordo')}: {value['uneven']}/255"
+        if value['suggested']:
+            msg+="\n\n"+tr("Applicare i filtri suggeriti? Controlla sempre l’anteprima; gli originali non saranno modificati.")
+            if messagebox.askyesno("Analisi qualità",msg,parent=self):
+                for key,val in value['suggested'].items():self.vars[key].set(val)
+                self.preset.set("Personalizzato");self.start_preview()
+        else:messagebox.showinfo("Analisi qualità",msg,parent=self)
+    def check_updates(self):
+        if self.busy or self.preview_busy:return
+        if not messagebox.askyesno("Verifica aggiornamenti…","Contattare GitHub per verificare l’ultima release stabile? Nessun file verrà scaricato o installato.",parent=self):return
+        from update_check import check_release
+        self.stop.clear();self.set_busy(True);self.status.set("Verifica aggiornamenti…")
+        def worker():
+            try:self.events.put(("update_result",check_release("PDFPulito",VERSION),None))
+            except Exception as e:self.events.put(("update_result",None,str(e)))
+        threading.Thread(target=worker,daemon=True).start()
+    def show_update_result(self,result,error):
+        self.set_busy(False)
+        if self.stop.is_set():self.status.set("Analisi interrotta.");return
+        if error:messagebox.showerror("Verifica aggiornamenti…",error,parent=self);return
+        info=tr("Nuova versione stabile disponibile." if result['newer'] else "Nessuna versione stabile più recente.")
+        messagebox.showinfo("Verifica aggiornamenti…",info+"\n"+result['latest']+"\n"+result['url'],parent=self);self.status.set("Verifica completata.")
+
+    def show_history(self):
+        if self.busy or self.preview_busy:return
+        entries=read_history(preference_path().with_name("studio_history.json"))
+        w=tk.Toplevel(self);w.title("Cronologia elaborazioni");w.geometry("740x465")
+        frame=ttk.Frame(w,padding=10);frame.pack(fill="both",expand=True)
+        text=tk.Text(frame,wrap="word",bg=self.colors["card"],fg=self.colors["text"]);scroll=ttk.Scrollbar(frame,command=text.yview);text.configure(yscrollcommand=scroll.set);scroll.pack(side="right",fill="y");text.pack(fill="both",expand=True)
+        for entry in reversed(entries):
+            text.insert("end",entry['at']+"\n"+"\n".join(tr(str(v)) for v in entry['successes']+entry['errors'])+"\n\n")
+        if not entries:text.insert("end",tr("Nessuna elaborazione registrata."))
+        text.configure(state="disabled");w.bind("<Escape>",lambda e:w.destroy())
+
     def folder(self):
         p=filedialog.askdirectory()
         if p: self.directory.set(p)
@@ -457,6 +726,8 @@ class App(tk.Tk):
         self.start_button.config(state="disabled" if yes else "normal")
         self.preview_button.config(state="disabled" if yes else "normal")
         self.stop_button.config(state="normal" if self.busy else "disabled")
+        for button in self.thumb_grid.winfo_children():button.configure(state="disabled" if yes else "normal")
+        if enabled:self.launch_thumbnails()
     def set_busy(self,yes):
         self.busy=yes
         self.set_controls_enabled(not (yes or self.preview_busy))
@@ -511,6 +782,8 @@ class App(tk.Tk):
                 e=self.events.get_nowait(); kind=e[0]
                 if kind=="progress":
                     self.percent.set(e[1]); self.progress_label.set(f"{e[1]:.0f}%"); self.status.set(e[2])
+                elif kind=="studio_thumbnails":
+                    self.finish_thumbnails(e[1],e[2])
                 elif kind in ("preview","preview_error"):
                     self.preview_busy=False; self.set_controls_enabled(not self.busy)
                     if kind=="preview":
@@ -527,6 +800,10 @@ class App(tk.Tk):
                         else:
                             self.status.set("Anteprima non aggiornata: pagina o impostazioni cambiate. Premi F5.")
                     else: self.status.set(e[1])
+                elif kind=="update_result":
+                    self.show_update_result(*e[1:])
+                elif kind=="studio_result":
+                    self._show_studio_result(*e[1:])
                 elif kind=="folder_done":
                     self.set_busy(False);self.stop_button.config(text="Interrompi e salva avanzamento")
                     if e[2]:messagebox.showerror("Cartella",e[2],parent=self)
@@ -536,6 +813,8 @@ class App(tk.Tk):
                 elif kind=="done":
                     self.set_busy(False)
                     _,ok,errors,stopped=e
+                    try:update_history(preference_path().with_name("studio_history.json"),ok,errors,stopped)
+                    except (OSError,ValueError):pass
                     self.status.set("Interrotto: puoi riprendere con le stesse impostazioni." if stopped else f"Completato: {len(ok)} file, {len(errors)} errori.")
                     if not stopped and not errors: self.percent.set(100); self.progress_label.set("100%")
                     messagebox.showinfo("Risultati","\n".join(ok+errors) or "Elaborazione interrotta. Il lavoro salvato è riprendibile.")
@@ -600,7 +879,7 @@ class App(tk.Tk):
             w=max(1,panel.winfo_width()); h=max(1,panel.winfo_height())
             if not self.preview_images:
                 panel.configure(scrollregion=(0,0,w,h))
-                panel.create_text(w/2,h/2,text="Seleziona un PDF e aggiorna\nl’anteprima",fill="#526b79",font=("Segoe UI",11),justify="center")
+                panel.create_text(w/2,h/2,text="Seleziona un PDF e aggiorna\nl’anteprima",fill=self.colors["muted"],font=("Segoe UI",11),justify="center")
                 continue
             index=0 if alternate and self.compare_original else i
             im=self.preview_images[index].copy()
@@ -620,7 +899,7 @@ class App(tk.Tk):
             panel.create_image(cw/2,ch/2,image=rendered,anchor="center")
             if reset: panel.xview_moveto(0); panel.yview_moveto(0)
     def destroy(self):
-        for attr in ("_poll_job","preview_resize_job"):
+        for attr in ("_poll_job","preview_resize_job","_thumb_job","_theme_job"):
             job=getattr(self,attr,None)
             if job:
                 try:self.after_cancel(job)
