@@ -29,7 +29,7 @@ ASSETS = {
     'validator/cli-1.30.4.jar': '61f833f6766ca277784fe70b2048161b2ca65ee0de2f3ba092b822ba883c63ac',
 }
 # Explicit application allowlist: do not copy any old executable or arbitrary archive code.
-APP_FILES = '''app.py archive_security.py bootstrap.py cli.py compare_convert.py diagnostics.py engine.py optimize.py optimize_cli.py optimize_ui.py organizer.py organizer_cli.py organizer_ui.py print_cli.py print_layout.py print_ui.py productivity.py productivity_cli.py productivity_ui.py profiles.py release_ui.py restoration.py security_cli.py security_ui.py version.py i18n.py i18n_en.json ui_i18n.py studio_tools.py desktop_tools.py update_check.py Diagnostica_PDFPulito.bat GUIDA_RAPIDA.txt GUIDA_RAPIDA_EN.txt README_EN.md COLLAUDO_110.md DEVELOPMENT_120.md LICENSE THIRD_PARTY.md requirements.txt'''.split()
+APP_FILES = '''app.py archive_security.py bootstrap.py cli.py compare_convert.py diagnostics.py engine.py optimize.py optimize_cli.py optimize_ui.py organizer.py organizer_cli.py organizer_ui.py print_cli.py print_layout.py print_ui.py productivity.py productivity_cli.py productivity_ui.py profiles.py release_ui.py restoration.py security_cli.py security_ui.py version.py i18n.py i18n_en.json ui_i18n.py studio_tools.py desktop_tools.py update_check.py Diagnostica_PDFPulito.bat GUIDA_RAPIDA.txt GUIDA_RAPIDA_EN.txt README_EN.md COLLAUDO_110.md DEVELOPMENT_120.md RC_NOTES.md LICENSE THIRD_PARTY.md requirements.txt'''.split()
 
 
 def digest(path):
@@ -108,12 +108,17 @@ def main():
     for name in APP_FILES:
         shutil.copy2(ROOT / name, payload / name)
     shutil.copy2(ROOT / 'MANUALE_IT.md', payload / 'README.md')
+    (payload / 'docs').mkdir()
+    shutil.copy2(ROOT / 'docs' / 'VERIFICA_DIPENDENZE_1.0.0.md', payload / 'docs')
     for folder in ('assets', 'tessdata', 'validator'):
         shutil.copytree(ROOT / folder, payload / folder)
     with tarfile.open(paths['python.tar.gz']) as t:
         t.extractall(payload, filter='data')
     extract_zip(paths['jre.zip'], payload / 'validator' / 'jre', 'jdk-21.0.13.1+2-jre/')
     extract_zip(paths['nsis.zip'], work / 'nsis', 'nsis-3.11/')
+    for notice in (work / 'nsis').glob('*'):
+        if notice.is_file() and any(x in notice.name.lower() for x in ('license','copying','notice')):
+            shutil.copy2(notice, payload / 'docs' / ('NSIS-' + notice.name))
     py = payload / 'python' / 'python.exe'
     java = payload / 'validator' / 'jre' / 'bin' / 'java.exe'
     nsis = work / 'nsis' / 'makensis.exe'
@@ -141,9 +146,9 @@ def main():
     windows = ROOT / 'windows'
     run([nsis, '/INPUTCHARSET', 'UTF8', '/DOUTPUT=' + str(payload / 'PDFPulito.exe'), 'launcher.nsi'], cwd=windows)
     run([sys.executable, windows / 'uninstall_manifest.py', payload, windows / 'uninstall_payload.nsh'])
-    setup = output / 'PDFPulito_1.2.0-dev_Windows_Setup_unsigned.exe'
+    setup = output / 'PDFPulito_1.2.0-rc.1_Windows_Setup_unsigned.exe'
     run([nsis, '/INPUTCHARSET', 'UTF8', '/DPAYLOAD=' + str(payload), '/DOUTPUT=' + str(setup), 'installer.nsi'], cwd=windows)
-    portable = output / 'PDFPulito_1.2.0-dev_Windows_Portable_unsigned.zip'
+    portable = output / 'PDFPulito_1.2.0-rc.1_Windows_Portable_unsigned.zip'
     with zipfile.ZipFile(portable, 'w', compression=zipfile.ZIP_DEFLATED, compresslevel=6) as z:
         for p in sorted(payload.rglob('*')):
             if p.is_file():
@@ -177,11 +182,11 @@ def main():
         raise RuntimeError('Uninstall preservation check failed')
     report = '\n'.join(f'{digest(p)}  {p.name}' for p in (setup, portable)) + '\n'
     (output / 'SHA256.txt').write_text(report, encoding='utf-8')
-    print('Unsigned Windows build completed; nothing uploaded or published.\n' + report, flush=True)
+    print('Unsigned Windows build completed; no official release published.\n' + report, flush=True)
     summary = os.environ.get('GITHUB_STEP_SUMMARY')
     if summary:
         with open(summary, 'a', encoding='utf-8') as f:
-            f.write('## Unsigned Windows build\n\nSource commit: `' + os.environ.get('GITHUB_SHA','unknown') + '`\n\nTests, bundled diagnostics, installation/uninstallation and package integrity passed. No release or artifact uploaded.\n\n```text\n'+report+'```\n')
+            f.write('## Unsigned Windows build\n\nSource commit: `' + os.environ.get('GITHUB_SHA','unknown') + '`\n\nTests, bundled diagnostics, installation/uninstallation and package integrity passed. No official release published.\n\n```text\n'+report+'```\n')
 
 if __name__ == '__main__':
     main()
