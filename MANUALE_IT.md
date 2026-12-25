@@ -1,6 +1,6 @@
-# PDFPulito 1.1.0 — Italiano / English
+# PDFPulito 1.2.0 RC 1 — Manuale italiano
 Software desktop gratuito per la pulizia, il restauro, l'organizzazione, l'ottimizzazione e la preparazione alla stampa offline dei PDF.
-Progetto gratuito e open source di Pietro Morena — licenza GNU AGPL v3. La versione 1.1.0 candidata al collaudo Windows è bilingue. [English manual](README_EN.md).
+Progetto gratuito e open source di Pietro Morena — licenza GNU AGPL v3. Questa release candidate non pubblicata è bilingue. [English manual](README_EN.md).
 
 ## Windows 10/11 a 64 bit
 **Portable:** estrai tutto lo ZIP, poi avvia PDFPulito.exe nella cartella estratta. Mantieni intatta la cartella python e i file del programma. Non è richiesta una precedente installazione di Python o una connessione a Internet. Per avvio diagnostico è incluso Avvia_PDFPulito.bat.
@@ -8,6 +8,10 @@ Progetto gratuito e open source di Pietro Morena — licenza GNU AGPL v3. La ver
 **Installabile:** avvia il file Setup.exe. Installa per il solo utente corrente in %LOCALAPPDATA%\Programs\PDFPulito, crea il collegamento nel menu Start e consente di aggiungere il collegamento sul desktop. Puoi disinstallarlo dalle impostazioni di Windows. Non salva automaticamente i documenti nella cartella di programma.
 
 Gli eseguibili non sono ancora firmati: Windows potrebbe mostrare un avviso SmartScreen. Verifica nome, somma SHA-256 e origine del pacchetto; non aggirare blocchi di sicurezza aziendali. L'ambiente Python 3.12.16 e le dipendenze Windows x64 sono inclusi; OCR opzionale integrato: italiano e inglese inclusi, senza installare Tesseract separatamente.
+
+## Novità 1.2.0 RC 1 — Studio
+
+Consulta [RC_NOTES.md](RC_NOTES.md) e GUIDA_RAPIDA.txt per temi, sessioni, anteprima, drag & drop, scorciatoie, suggerimenti di qualità, stima delle dimensioni e OCR migliorato. La RC mantiene l'identità delle anteprime per non interferire con 1.1.0; chiudi la vecchia anteprima prima di installare. I capitoli seguenti documentano anche gli strumenti delle versioni precedenti.
 
 ## Novità della 1.1.0 — interfaccia Italiano/English
 
