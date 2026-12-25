@@ -29,7 +29,7 @@ ASSETS = {
     'validator/cli-1.30.4.jar': '61f833f6766ca277784fe70b2048161b2ca65ee0de2f3ba092b822ba883c63ac',
 }
 # Explicit application allowlist: do not copy any old executable or arbitrary archive code.
-APP_FILES = '''app.py archive_security.py bootstrap.py cli.py compare_convert.py diagnostics.py engine.py optimize.py optimize_cli.py optimize_ui.py organizer.py organizer_cli.py organizer_ui.py print_cli.py print_layout.py print_ui.py productivity.py productivity_cli.py productivity_ui.py profiles.py release_ui.py restoration.py security_cli.py security_ui.py version.py i18n.py i18n_en.json ui_i18n.py studio_tools.py desktop_tools.py update_check.py Diagnostica_PDFPulito.bat GUIDA_RAPIDA.txt GUIDA_RAPIDA_EN.txt README_EN.md COLLAUDO_110.md LICENSE THIRD_PARTY.md requirements.txt'''.split()
+APP_FILES = '''app.py archive_security.py bootstrap.py cli.py compare_convert.py diagnostics.py engine.py optimize.py optimize_cli.py optimize_ui.py organizer.py organizer_cli.py organizer_ui.py print_cli.py print_layout.py print_ui.py productivity.py productivity_cli.py productivity_ui.py profiles.py release_ui.py restoration.py security_cli.py security_ui.py version.py i18n.py i18n_en.json ui_i18n.py studio_tools.py desktop_tools.py update_check.py Diagnostica_PDFPulito.bat GUIDA_RAPIDA.txt GUIDA_RAPIDA_EN.txt README_EN.md COLLAUDO_110.md DEVELOPMENT_120.md LICENSE THIRD_PARTY.md requirements.txt'''.split()
 
 
 def digest(path):
@@ -135,14 +135,15 @@ def main():
     run([nsis, '/VERSION'])
     # Tests use checkout sources; verify the actual assembled payload separately.
     run([py, '-X', 'utf8', '-E', '-s', '-B', '-m', 'unittest', 'discover', '-s', 'tests', '-v'], env=env)
+    run([py, '-X', 'utf8', '-E', '-s', '-B', '-m', 'unittest', '-v', 'test_studio_dev', 'test_desktop_helpers', 'test_ocr_dev'], env={**env, 'PDFPULITO_REQUIRE_OCR':'1'})
     run([py, '-X', 'utf8', '-E', '-s', '-B', 'diagnostics.py'], cwd=payload, env=env)
     # Compile project-owned launcher and setup from source; never reuse binaries from a prior release.
     windows = ROOT / 'windows'
     run([nsis, '/INPUTCHARSET', 'UTF8', '/DOUTPUT=' + str(payload / 'PDFPulito.exe'), 'launcher.nsi'], cwd=windows)
     run([sys.executable, windows / 'uninstall_manifest.py', payload, windows / 'uninstall_payload.nsh'])
-    setup = output / 'PDFPulito_1.1.0_Windows_Setup_unsigned.exe'
+    setup = output / 'PDFPulito_1.2.0-dev_Windows_Setup_unsigned.exe'
     run([nsis, '/INPUTCHARSET', 'UTF8', '/DPAYLOAD=' + str(payload), '/DOUTPUT=' + str(setup), 'installer.nsi'], cwd=windows)
-    portable = output / 'PDFPulito_1.1.0_Windows_Portable_unsigned.zip'
+    portable = output / 'PDFPulito_1.2.0-dev_Windows_Portable_unsigned.zip'
     with zipfile.ZipFile(portable, 'w', compression=zipfile.ZIP_DEFLATED, compresslevel=6) as z:
         for p in sorted(payload.rglob('*')):
             if p.is_file():
@@ -166,7 +167,7 @@ def main():
     actual = manifest(installed)
     mismatch = [name for name, sha in expected.items() if actual.get(name) != sha]
     extras = set(actual) - set(expected)
-    if mismatch or extras != {'PDFPulito.install-marker', 'Disinstalla.exe'}:
+    if mismatch or extras != {'PDFPulito-dev.install-marker', 'Disinstalla.exe'}:
         raise RuntimeError(f'Installed payload mismatch: {mismatch}; extra files: {extras}')
     print(f'Installer: {len(expected)} installed files match exactly', flush=True)
     run([installed / 'python' / 'python.exe', '-X', 'utf8', '-E', '-s', '-B', 'diagnostics.py'], cwd=installed, env=env)

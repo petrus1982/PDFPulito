@@ -23,8 +23,8 @@ def preference_path() -> Path:
     if explicit:
         return Path(explicit).expanduser() / "preferences.json"
     if sys.platform == "win32":
-        return Path(os.environ.get("APPDATA") or Path.home() / "AppData" / "Roaming") / "PDFPulito" / "preferences.json"
-    return Path(os.environ.get("XDG_CONFIG_HOME") or Path.home() / ".config") / "PDFPulito" / "preferences.json"
+        return Path(os.environ.get("APPDATA") or Path.home() / "AppData" / "Roaming") / "PDFPulito-dev" / "preferences.json"
+    return Path(os.environ.get("XDG_CONFIG_HOME") or Path.home() / ".config") / "PDFPulito-dev" / "preferences.json"
 
 def system_language() -> str:
     if sys.platform == "win32":

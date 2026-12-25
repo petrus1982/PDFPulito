@@ -1096,5 +1096,9 @@
   "Scala non valida.": "Invalid scale.",
   "Scala salvata. Riavvia il programma per applicarla.": "Scale saved. Restart the application to apply it.",
   "Scala adattata allo spazio disponibile sullo schermo.": "Scale adjusted to fit the available screen space.",
-  "Scegli 100, 125, 150, 175 o 200 (%). Al riavvio, adattata allo spazio disponibile.": "Choose 100, 125, 150, 175 or 200 (%). Adjusted to available space on restart."
+  "Scegli 100, 125, 150, 175 o 200 (%). Al riavvio, adattata allo spazio disponibile.": "Choose 100, 125, 150, 175 or 200 (%). Adjusted to available space on restart.",
+  "Ottimizza riconoscimento OCR": "Optimize OCR recognition",
+  "Ottimizza il testo riconosciuto senza modificare l’immagine visibile.": "Improve text recognition without changing the displayed image.",
+  "Impostazione OCR non valida.": "Invalid OCR setting.",
+  "Struttura OCR inattesa: impossibile conservare l’immagine.": "Unexpected OCR structure: cannot preserve the image."
 }

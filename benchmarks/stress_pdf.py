@@ -36,4 +36,4 @@ with tempfile.TemporaryDirectory(dir=Path(__file__).parent,prefix='pdf-') as tmp
     assert r['manual_rotated']==1 and r['manual_removed']==1
     with pdf.open(out) as d:assert len(d)==349
     assert digest(source)==original
-    print('PASS',r,'output bytes',out.stat().st_size,'elapsed seconds',round(time.monotonic()-t,2),'peak process RSS KiB'.getrusage(resource.RUSAGE_SELF).ru_maxrss,flush=True)
+    print('PASS',r,'output bytes',out.stat().st_size,'elapsed seconds',round(time.monotonic()-t,2),'peak process RSS KiB',peak_rss(),flush=True)

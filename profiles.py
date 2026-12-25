@@ -5,6 +5,7 @@ import json, os, tempfile
 
 def _validate(model, values):
     expected={f.name:f.default for f in fields(model)}
+    if isinstance(values,dict) and "ocr_enhance" in expected and set(values)==set(expected)-{"ocr_enhance"}:values={**values,"ocr_enhance":False}
     if not isinstance(values,dict) or set(values)!=set(expected):
         raise ValueError("Campi del profilo non riconosciuti o incompleti.")
     for key,value in values.items():

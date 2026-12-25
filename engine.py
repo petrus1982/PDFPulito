@@ -29,11 +29,13 @@ class Settings:
     blank: bool = False
     preserve_text: bool = True
     ocr: bool = False
+    ocr_enhance: bool = True  # recognition only; never alters the visible raster
     language: str = "ita"
     quality: int = 92
     max_pixels: int = 20_000_000
 
     def validate(self):
+        if type(self.ocr_enhance) is not bool: raise ValueError("Impostazione OCR non valida.")
         if not 72 <= self.dpi <= 600 or self.mode not in ("color", "gray", "bw"):
             raise ValueError("Risoluzione o modalità non valida.")
         if any(not 0 <= v <= 100 for v in (self.clean,self.contrast,self.sharpen,self.whiten,self.shadow)):
@@ -137,6 +139,47 @@ def ocr_pdf(im,dpi,s,tessdata):
         return pix.pdfocr_tobytes(compress=True,language=s.language,tessdata=tessdata)
     except Exception as e:
         raise RuntimeError(f"OCR integrato ({s.language}): {e}") from e
+
+def ocr_probe(im):
+    """Recognition-only grayscale with conservative local illumination flattening.
+    Same dimensions as the displayed image so native text boxes remain aligned.
+    """
+    gray=ImageOps.grayscale(im)
+    preview=gray.copy();preview.thumbnail((384,384),Image.Resampling.LANCZOS)
+    hist=preview.histogram();count=sum(hist)
+    if not count or sum(hist[:235])<count*.001:return gray
+    bg=preview.filter(ImageFilter.MaxFilter(15)).filter(ImageFilter.GaussianBlur(8)).resize(gray.size,Image.Resampling.BILINEAR)
+    out=Image.new("L",gray.size)
+    for y in range(0,gray.height,256):
+        box=(0,y,gray.width,min(gray.height,y+256))
+        p=np.asarray(gray.crop(box),dtype=np.float32)
+        b=np.asarray(bg.crop(box),dtype=np.float32)
+        block=np.clip(p*(255/np.maximum(b,100)),0,255)
+        out.paste(Image.fromarray(block.astype(np.uint8)),(0,y))
+    return ImageOps.autocontrast(out,cutoff=.3)
+
+
+def encoded_image(im,s):
+    stream=io.BytesIO()
+    if im.mode=="1" or s.quality==100:im.save(stream,"PNG")
+    else:im.save(stream,"JPEG",quality=s.quality,subsampling=0)
+    return stream.getvalue()
+
+
+def searchable_ocr_pdf(im,dpi,s,tessdata):
+    """OCR the enhanced or original raster, then restore its visible image.
+    Native OCR positions, fonts and invisible text are preserved. JPEG quality
+    also applies to OCR output; PNG remains lossless at quality 100.
+    """
+    probe=ocr_probe(im) if s.ocr_enhance else im
+    with pdf.open("pdf",ocr_pdf(probe,dpi,s,tessdata)) as native:
+        page=native[0];images=page.get_images(full=True)
+        if len(images)!=1 or images[0][2:4]!=(im.width,im.height):
+            raise RuntimeError("Struttura OCR inattesa: impossibile conservare l’immagine.")
+        page.replace_image(images[0][0],stream=encoded_image(im,s))
+        page.clean_contents(sanitize=True)
+        return native.tobytes(garbage=4,deflate=True)
+
 
 def page_image(page, s, preview=False):
     rect = page.rect
@@ -468,14 +511,11 @@ def add_cleaned(chunk, page, s, tessdata, angle=0):
     result=chunk.new_page(width=tw,height=th)
     target=pdf.Rect(box)
     if tessdata:
-        recognized_bytes=ocr_pdf(im,dpi,s,tessdata)
+        recognized_bytes=searchable_ocr_pdf(im,dpi,s,tessdata)
         with pdf.open("pdf",recognized_bytes) as recognized:
             result.show_pdf_page(target,recognized,0,keep_proportion=False)
     else:
-        stream=io.BytesIO()
-        if im.mode=="1" or s.quality==100: im.save(stream,"PNG")
-        else: im.save(stream,"JPEG",quality=s.quality,subsampling=0)
-        result.insert_image(target,stream=stream.getvalue(),keep_proportion=False)
+        result.insert_image(target,stream=encoded_image(im,s),keep_proportion=False)
     return True,dpi,stats
 
 def copy_page(chunk,src,idx,s,angle):
@@ -535,7 +575,7 @@ def process(source,output,s:Settings,progress:Callable=lambda *a:None,cancel:Cal
         orientation_data=check_ocr(dataclasses.replace(s,language="ita+eng")) if s.auto_rotate and any(i not in manual_plan and i not in deleted for i in range(total)) else None
         manifest=work/"state.json"
         identity={"source":str(source),"fingerprint":fingerprint(source,cancel),"settings":dataclasses.asdict(s),"plan":dataclasses.asdict(plan),"schema":4}
-        if s.ocr: identity["ocr_engine"]="mupdf-tesseract-native-v1"
+        if s.ocr: identity["ocr_engine"]="mupdf-tesseract-native-v2-image-preserving"
         state={"identity":identity,"next":0,"chunks":[],"chunk_hashes":{},"removed":0,"manual_removed":0,"unchanged":0,"preserved":0,"reduced_dpi":0,"auto_rotated":0,"manual_rotated":0,"orientation_uncertain":0,"border_cropped":0,"shadow_corrected":0,"spot_pages":0,"formatted":0}
         if manifest.exists() or manifest.is_symlink():
             _checkpoint_file(manifest)

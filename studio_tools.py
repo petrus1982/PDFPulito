@@ -68,6 +68,7 @@ def load_session(path):
     data=json.loads(p.read_text(encoding='utf-8'))
     if not isinstance(data,dict) or data.get('schema')!=1:raise ValueError('Sessione non valida.')
     raw=data.get('settings');defaults=dataclasses.asdict(Settings())
+    if isinstance(raw,dict) and set(raw)==set(defaults)-{'ocr_enhance'}:raw={**raw,'ocr_enhance':False}
     if not isinstance(raw,dict) or set(raw)!=set(defaults) or any(type(raw[k]) is not type(v) for k,v in defaults.items()):raise ValueError('Impostazioni sessione non valide.')
     settings=Settings(**raw);settings.validate()
     directory=data.get('directory','');page=data.get('page',1);entries=data.get('files')

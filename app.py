@@ -285,8 +285,9 @@ class App(tk.Tk):
             ttk.Label(row,textvariable=self.vars[name],width=4).pack(side="right")
             scale=ttk.Scale(side,from_=50 if name=="quality" else 0,to=100,variable=self.vars[name],command=lambda value,n=name:self.vars[n].set(round(float(value))))
             scale.pack(fill="x",pady=(0,4)); self.controls.append(scale)
-        for name,label in [("deskew","Raddrizza inclinazioni leggere"),("despeckle","Riduci piccoli disturbi"),("crop","Ritaglia margini (cambia formato)"),("blank","Rimuovi pagine quasi bianche"),("preserve_text","Conserva pagine con testo digitale"),("ocr","OCR integrato (testo ricercabile, offline)")]:
+        for name,label in [("deskew","Raddrizza inclinazioni leggere"),("despeckle","Riduci piccoli disturbi"),("crop","Ritaglia margini (cambia formato)"),("blank","Rimuovi pagine quasi bianche"),("preserve_text","Conserva pagine con testo digitale"),("ocr","OCR integrato (testo ricercabile, offline)"),("ocr_enhance","Ottimizza riconoscimento OCR")]:
             check=ttk.Checkbutton(side,text=label,variable=self.vars[name]); check.pack(anchor="w",pady=2); self.controls.append(check)
+        ttk.Label(side,text="Ottimizza il testo riconosciuto senza modificare l’immagine visibile.",wraplength=self.tools_width-20).pack(anchor="w",pady=(0,4))
         self.combo(side,"Lingua OCR","language",["ita","eng","ita+eng"])
         self.section(side,"Restauro avanzato")
         for key,label in [("border_crop","Ritaglia bordi scuri dello scanner"),("spot_remove","Riduci puntini scuri isolati")]:

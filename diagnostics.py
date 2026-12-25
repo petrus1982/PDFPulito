@@ -6,7 +6,7 @@ import pymupdf as pdf
 import PIL
 from PIL import Image, ImageDraw, ImageFont
 import numpy
-from engine import Settings, PagePlan, Cancelled, check_ocr, ocr_pdf, process
+from engine import Settings, PagePlan, Cancelled, check_ocr, searchable_ocr_pdf, process
 from archive_security import archive_pdf
 from version import VERSION
 
@@ -77,7 +77,7 @@ def run_diagnostics(*, full=True, cancel=lambda: False, progress=lambda *a: None
                 draw = ImageDraw.Draw(im)
                 font = ImageFont.truetype(str(ROOT/"assets"/"fonts"/"DejaVuSans.ttf"),52)
                 for i in range(4): draw.text((40,35+i*100),text,font=font,fill="black")
-                with pdf.open("pdf",ocr_pdf(im,200,settings,modeldir)) as doc:
+                with pdf.open("pdf",searchable_ocr_pdf(im,200,settings,modeldir)) as doc:
                     if word not in doc[0].get_text().upper(): raise RuntimeError("Testo OCR non riconosciuto")
                 return "Riconoscimento effettivo di testo su immagine sintetica."
             check("OCR italiano",lambda:language_test("ita","DOCUMENTO DI PROVA","DOCUMENTO"))

@@ -5,11 +5,11 @@ Icon "..\assets\logo.ico"
 RequestExecutionLevel user
 SilentInstall silent
 AutoCloseWindow true
-VIProductVersion "1.1.0.0"
-VIAddVersionKey /LANG=1033 "ProductName" "PDFPulito"
+VIProductVersion "1.2.0.0"
+VIAddVersionKey /LANG=1033 "ProductName" "PDFPulito dev"
 VIAddVersionKey /LANG=1033 "LegalCopyright" "PDFPulito - Pietro Morena"
 VIAddVersionKey /LANG=1033 "FileDescription" "PDFPulito launcher"
-VIAddVersionKey /LANG=1033 "FileVersion" "1.1.0"
+VIAddVersionKey /LANG=1033 "FileVersion" "1.2.0-dev"
 Section
   SetOutPath "$EXEDIR"
   IfFileExists "$EXEDIR\python\pythonw.exe" +3 0
@@ -23,3 +23,4 @@ Section
   IfErrors 0 +2
   MessageBox MB_ICONSTOP "Unable to start PDFPulito. / Impossibile avviare PDFPulito."
 SectionEnd
+
