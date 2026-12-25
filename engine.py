@@ -620,6 +620,7 @@ def process(source,output,s:Settings,progress:Callable=lambda *a:None,cancel:Cal
                                      spot_pages=state["spot_pages"]+spot_pages,
                                      formatted=state["formatted"]+formatted)
                         atomic_json(manifest,state)
+                pdf.TOOLS.store_shrink(100) # release page/image caches at each committed batch
                 if cancel(): raise Cancelled("Interrotto: avanzamento salvato.")
             if not state["chunks"]: raise ValueError("Tutte le pagine sono state eliminate; nessun PDF creato.")
             progress(total,total,"Composizione finale…")
@@ -635,6 +636,7 @@ def process(source,output,s:Settings,progress:Callable=lambda *a:None,cancel:Cal
                         with pdf.open(assembling) as final:
                             final.insert_pdf(part)
                             final.saveIncr()
+                pdf.TOOLS.store_shrink(100)
             with pdf.open(assembling) as final:
                 if len(final)!=total-state["removed"]: raise RuntimeError("Conteggio pagine finale non valido.")
             if fingerprint(source,cancel)!=identity["fingerprint"]:
