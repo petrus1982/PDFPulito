@@ -1,6 +1,10 @@
-# PDFPulito 1.1.0 — English manual
+# PDFPulito 1.2.0 RC 1 — English manual
 
 Free, open-source desktop software for cleaning, restoring, organizing, optimizing, archiving and preparing PDFs for print. By Pietro Morena. GNU AGPL v3. [Italian manual](README.md).
+
+## What's new in 1.2.0 RC 1
+
+See [RC_NOTES.md](RC_NOTES.md) and GUIDA_RAPIDA_EN.txt for Studio themes, sessions, previews, drag and drop, quality suggestions, size estimation and improved OCR. This unpublished candidate uses the preview identity, isolated from stable 1.1.0. Close the prior preview before installing. Historical sections document retained functionality.
 
 ## Installation and safety
 - Windows 10/11 x64. Portable: extract the entire ZIP into a new folder and run PDFPulito.exe. Keep the bundled Python, tessdata, assets and validator folders intact. No separate Python or OCR installation or internet connection is required. Setup installs per user under %LOCALAPPDATA%\Programs\PDFPulito and offers a Start menu entry and optional desktop shortcut. Uninstall from Windows settings. Close all instances before upgrading; do not keep documents in the installation directory. The uninstaller removes known installed files and empty folders, not arbitrary user files.
