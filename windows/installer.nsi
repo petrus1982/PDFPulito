@@ -1,6 +1,6 @@
 Unicode true
 !include "MUI2.nsh"
-Name "PDFPulito 1.2.0-dev"
+Name "PDFPulito 1.2.0-rc.1"
 OutFile "${OUTPUT}"
 InstallDir "$LOCALAPPDATA\Programs\PDFPulito-dev"
 RequestExecutionLevel user
@@ -8,13 +8,13 @@ SetCompressor /SOLID zlib
 Icon "..\assets\logo.ico"
 UninstallIcon "..\assets\logo.ico"
 VIProductVersion "1.2.0.0"
-VIAddVersionKey /LANG=1033 "ProductName" "PDFPulito dev"
+VIAddVersionKey /LANG=1033 "ProductName" "PDFPulito RC 1"
 VIAddVersionKey /LANG=1033 "LegalCopyright" "PDFPulito - Pietro Morena"
-VIAddVersionKey /LANG=1033 "FileVersion" "1.2.0-dev"
+VIAddVersionKey /LANG=1033 "FileVersion" "1.2.0-rc.1"
 VIAddVersionKey /LANG=1033 "FileDescription" "PDFPulito setup"
-VIAddVersionKey /LANG=1040 "ProductName" "PDFPulito dev"
+VIAddVersionKey /LANG=1040 "ProductName" "PDFPulito RC 1"
 VIAddVersionKey /LANG=1040 "LegalCopyright" "PDFPulito - Pietro Morena"
-VIAddVersionKey /LANG=1040 "FileVersion" "1.2.0-dev"
+VIAddVersionKey /LANG=1040 "FileVersion" "1.2.0-rc.1"
 VIAddVersionKey /LANG=1040 "FileDescription" "Installazione di PDFPulito"
 !define MUI_LANGDLL_REGISTRY_ROOT HKCU
 !define MUI_LANGDLL_REGISTRY_KEY "Software\PDFPulito-dev\Installer"
@@ -51,6 +51,10 @@ Function .onInit
   StrCmp $0 0 +3
   MessageBox MB_ICONSTOP "$(CLOSE_UPDATE)"
   Abort
+  FindWindow $0 "" "PDFPulito • 1.2.0-rc.1"
+  StrCmp $0 0 +3
+  MessageBox MB_ICONSTOP "$(CLOSE_UPDATE)"
+  Abort
   IfFileExists "$INSTDIR\*.*" 0 ok
   IfFileExists "$INSTDIR\PDFPulito-dev.install-marker" ok 0
   MessageBox MB_ICONSTOP "$(UNRECOGNIZED)"
@@ -70,8 +74,8 @@ Section "$(SEC_MAIN)" Main
   Delete "$SMPROGRAMS\PDFPulito-dev\Disinstalla.lnk"
   Delete "$SMPROGRAMS\PDFPulito-dev\Uninstall.lnk"
   CreateShortCut "$SMPROGRAMS\PDFPulito-dev\$(REMOVE_SHORTCUT).lnk" "$INSTDIR\Disinstalla.exe"
-  WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\PDFPulito-dev" "DisplayName" "PDFPulito (development preview)"
-  WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\PDFPulito-dev" "DisplayVersion" "1.2.0-dev"
+  WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\PDFPulito-dev" "DisplayName" "PDFPulito (release candidate)"
+  WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\PDFPulito-dev" "DisplayVersion" "1.2.0-rc.1"
   WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\PDFPulito-dev" "UninstallString" '"$INSTDIR\Disinstalla.exe"'
   WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\PDFPulito-dev" "DisplayIcon" "$INSTDIR\PDFPulito.exe"
   WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\PDFPulito-dev" "InstallLocation" "$INSTDIR"
@@ -86,7 +90,7 @@ Function un.onInit
   !insertmacro MUI_UNGETLANGUAGE
 FunctionEnd
 Section "Uninstall"
-  FindWindow $0 "" "PDFPulito • 1.2.0-dev"
+  FindWindow $0 "" "PDFPulito • 1.2.0-rc.1"
   StrCmp $0 0 +3
   MessageBox MB_ICONSTOP "$(CLOSE_UNINSTALL)"
   Abort
