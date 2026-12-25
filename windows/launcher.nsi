@@ -6,10 +6,10 @@ RequestExecutionLevel user
 SilentInstall silent
 AutoCloseWindow true
 VIProductVersion "1.2.0.0"
-VIAddVersionKey /LANG=1033 "ProductName" "PDFPulito dev"
+VIAddVersionKey /LANG=1033 "ProductName" "PDFPulito RC 1"
 VIAddVersionKey /LANG=1033 "LegalCopyright" "PDFPulito - Pietro Morena"
 VIAddVersionKey /LANG=1033 "FileDescription" "PDFPulito launcher"
-VIAddVersionKey /LANG=1033 "FileVersion" "1.2.0-dev"
+VIAddVersionKey /LANG=1033 "FileVersion" "1.2.0-rc.1"
 Section
   SetOutPath "$EXEDIR"
   IfFileExists "$EXEDIR\python\pythonw.exe" +3 0
