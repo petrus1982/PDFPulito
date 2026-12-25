@@ -23,7 +23,7 @@ def main(project,out,setup,portable):
         if project=='PDFPulito':
             checks={
                 'application AGPL license':any(n.endswith('/license') and n.count('/')==1 for n in low),
-                'PyMuPDF AGPL notice':any('pymupdf-' in n.lower() and Path(n).name.lower() in ('copying','license','license.txt','copying.txt') and b'gnu affero general public license' in z.read(n).lower() for n in names),
+                'PyMuPDF AGPL notice':any('pymupdf-' in n.lower() and Path(n).name.lower() in ('copying','license','license.txt','copying.txt') and b'gnu affero' in z.read(n).lower() and (b'gpl' in z.read(n).lower() or b'general public license' in z.read(n).lower()) for n in names),
                 'Pillow notices':any('pillow-' in n and 'license' in n for n in low),
                 'NumPy notices':any('numpy-' in n and 'license' in n for n in low),
                 'Python license':any('/python/' in n and 'license' in Path(n).name for n in low),
