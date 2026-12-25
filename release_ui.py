@@ -36,6 +36,9 @@ class GuideDialog(Dialog):
         for line in guide.splitlines():
             if line.startswith("## "):view.insert("end",line[3:]+"\n","section")
             else:view.insert("end",line+"\n")
+        extra = (["## Interfaccia e tastiera","Su Windows trascina uno o più PDF nella finestra: vengono aggiunti alla coda, senza avviare l’elaborazione.","Scala interfaccia: 100–200% al riavvio, adattata allo spazio disponibile.","Ctrl+O: aggiungi PDF; Ctrl+Maiusc+O: aggiungi cartella; Ctrl+PagSu/PagGiù: cambia pagina; F6/Maiusc+F6: cambia area; Ctrl+S: salva sessione."] if language()=="it" else ["## Interface and keyboard","On Windows, drop one or more PDFs into the window: they are added to the queue without starting processing.","Interface scale: 100–200% at restart, adapted to available screen space.","Ctrl+O: add PDFs; Ctrl+Shift+O: add folder; Ctrl+PageUp/PageDown: change page; F6/Shift+F6: change pane; Ctrl+S: save session."])
+        for line in extra:
+            view.insert("end","\n"+(line[3:] if line.startswith("## ") else line)+"\n","section" if line.startswith("## ") else ())
         view.configure(state="disabled")
         bottom=ttk.Frame(self,padding=(14,0,14,12));bottom.pack(fill="x")
         ttk.Label(bottom,text="Guida inclusa nel pacchetto · F1 dalla schermata principale").pack(side="left")

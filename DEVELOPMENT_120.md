@@ -15,6 +15,14 @@ Development branch only. The published 1.1.0 release, installers, checksums and 
 ## Tests / Collaudi
 `python -m unittest -v test_studio_dev` — synthetic PDF only. The Windows GUI test is mandatory on Windows; it is skipped on non-Windows platforms. No live update query during tests. No real OCR verification without the pinned traineddata. No changes to Microsoft submissions.
 
-## Still pending / Da completare
+## Pending at first milestone (historical) / Da completare dopo il primo traguardo
 - Windows GUI QA in both languages and on high-DPI monitors, complete OCR regression with the official bundled models, large-file >1GB stress/batch performance measurement.
 - Drag and drop, fuller accessibility/keyboard audit and undo for general filter changes; expanded offline manual and diagnostics; release packaging and dependency/license audit. The current installer builder is intentionally not invoked for this development milestone; update its versioned outputs and installer metadata before building a 1.2.0 release.
+
+## Second milestone / Secondo traguardo — 2026-12-25
+- Windows-native PDF drop (up to 256 file paths per drop); only existing PDFs are queued, no automatic processing. Picker remains available if native registration fails. No privilege elevation or external drag-and-drop package.
+- Optional 100–200% interface scaling on restart; effective scale is bounded by available desktop space. Keyboard pane navigation (F6 / Shift+F6), Ctrl+Shift+O and Ctrl+PageUp/PageDown. New labels and guidance in Italian and English.
+- Added portable helper checks and Windows-only real WM_DROPFILES protocol exercise with synthetic unicode paths, including oversized-drop rejection. Source test suite: 11 passed locally, 3 Windows-specific tests pending in Windows CI.
+- Local Linux stress test: 350 synthetic scanned-image pages, 1,101,330,765 bytes input (1.026 GiB). Interrupted after 50 pages, resumed from the checkpoint, 349-page output (25,304,016 bytes), one requested deletion and one manual rotation. Source SHA-256 unchanged. Test settings: 72 DPI, JPEG quality 80, OCR disabled, batch 10; elapsed processing including interruption and resume 56.27 seconds; peak process RSS 102,244 KiB (approximately 100 MiB, includes fixture generation). Not a prediction for normal production material or high-resolution OCR.
+- Reproducible optional benchmark: from repository root run `python benchmarks/stress_pdf.py` (requires several GB free temporary disk space; creates and removes synthetic input only). Not included in routine CI.
+- Remaining: real Windows Explorer drag with system DPI and multiple monitors; multilingual full-layout QA; OCR and production-quality 300 DPI stress tests; packaging, license review, installer and portable validation. Stable 1.1.0 remains untouched.

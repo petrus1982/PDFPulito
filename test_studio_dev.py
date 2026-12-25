@@ -4,7 +4,7 @@ from pathlib import Path
 from unittest.mock import patch
 import pymupdf as pdf
 from engine import Settings, PagePlan, process, Cancelled
-from app import thumbnail_pages,render_thumbnails,load_theme,save_theme,App
+from app import thumbnail_pages,render_thumbnails,load_theme,save_theme,load_appearance,App
 from studio_tools import PlanHistory,save_session,load_session,inspect_page,estimate_size,update_history,read_history,sample_indices
 from i18n import initialize_language,tr
 from productivity import search_documents
@@ -47,9 +47,9 @@ class StudioTests(unittest.TestCase):
     def test_history_and_theme(self):
         h=self.root/'history.json';update_history(h,['ok'],[],False);self.assertEqual(read_history(h)[0]['successes'],['ok'])
         with patch.dict(os.environ,{'PDFPULITO_CONFIG_DIR':str(self.root)}):
-            save_theme('dark');self.assertEqual(load_theme(),'dark');save_theme('auto');self.assertEqual(load_theme(),'auto')
+            save_theme('dark',150);self.assertEqual(load_theme(),'dark');save_theme('auto');self.assertEqual(load_theme(),'auto');self.assertEqual(load_appearance()['scale'],150)
     def test_english(self):
-        initialize_language('en');self.assertEqual(tr('Salva sessione…'),'Save session…');self.assertEqual(tr('Analizza qualità…'),'Assess quality…');initialize_language('it')
+        initialize_language('en');self.assertEqual(tr('Salva sessione…'),'Save session…');self.assertEqual(tr('Analizza qualità…'),'Assess quality…');self.assertEqual(tr('Scala interfaccia…'),'Interface scale…');initialize_language('it')
     def test_update_check_offline_mock(self):
         class R:
             def __enter__(self):return self
@@ -60,6 +60,16 @@ class StudioTests(unittest.TestCase):
 
 @unittest.skipUnless(sys.platform=='win32','Windows desktop required')
 class StudioWindowsGUI(unittest.TestCase):
+    def test_scaled_english_window(self):
+        with tempfile.TemporaryDirectory() as d,patch.dict(os.environ,{'PDFPULITO_CONFIG_DIR':d}):
+            save_theme('dark',150);initialize_language('en');app=App()
+            try:
+                app.update()
+                self.assertEqual(app.ui_scale,150);self.assertEqual(app.appearance,'dark')
+                self.assertTrue(app.file_drop.active);self.assertEqual(app.drop_hint.cget('text'),'Drop one or more PDFs here')
+                self.assertTrue(app.bind('<F6>'));self.assertTrue(app.bind('<Control-Shift-O>'))
+                self.assertTrue(app.start_button.winfo_ismapped())
+            finally:app.destroy();initialize_language('it')
     def test_studio_window(self):
         with tempfile.TemporaryDirectory() as d,patch.dict(os.environ,{'PDFPULITO_CONFIG_DIR':d}):
             src=Path(d)/'test.pdf';make_pdf(src);initialize_language('it');app=App()

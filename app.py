@@ -8,6 +8,7 @@ import pymupdf as pdf
 from engine import Settings, PagePlan, process, preview, Cancelled, is_encrypted_pdf
 
 from version import VERSION
+from desktop_tools import WindowsFileDrop, dropped_pdfs, prepare_dpi, setup_window, scaled, valid_scale, cycle_focus, SCALES
 from studio_tools import PlanHistory, save_session, load_session, inspect_page, estimate_size, update_history, read_history
 from i18n import (tr, language, load_preference, save_preference, resolve_language,
                   initialize_language, normalize_range, range_display, preference_path)
@@ -29,6 +30,12 @@ def windows_theme():
     return "light"
 def theme_path():
     return preference_path().with_name("studio_appearance.json")
+def load_appearance():
+    try:
+        p=theme_path()
+        if p.stat().st_size>65536:return {}
+        data=json.loads(p.read_text(encoding="utf-8"));return data if isinstance(data,dict) else {}
+    except (OSError,ValueError):return {}
 def load_theme():
     try:
         p=theme_path()
@@ -37,12 +44,14 @@ def load_theme():
         return value if value in THEME_CHOICES else "auto"
     except (OSError,ValueError,AttributeError,TypeError):
         return "auto"
-def save_theme(value):
+def save_theme(value,scale=None):
     if value not in THEME_CHOICES:raise ValueError("Invalid appearance")
+    data=load_appearance();data["theme"]=value
+    if scale is not None:data["scale"]=valid_scale(scale)
     p=theme_path();p.parent.mkdir(parents=True,exist_ok=True)
     fd,tmp=tempfile.mkstemp(prefix=".studio-",suffix=".json",dir=p.parent)
     try:
-        with os.fdopen(fd,"w",encoding="utf-8") as f:json.dump({"theme":value},f)
+        with os.fdopen(fd,"w",encoding="utf-8") as f:json.dump(data,f)
         os.replace(tmp,p)
     finally:
         try:os.unlink(tmp)
@@ -106,11 +115,12 @@ class LanguageDialog(simpledialog.Dialog):
 
 class App(tk.Tk):
     def __init__(self):
-        super().__init__()
+        prepare_dpi();super().__init__()
         self.restart_language=None
         self.title("PDFPulito • "+VERSION)
-        self.geometry(f"{min(1480,self.winfo_screenwidth()-35)}x{min(900,self.winfo_screenheight()-70)}")
-        self.minsize(min(1100,self.winfo_screenwidth()-35),min(700,self.winfo_screenheight()-70))
+        self.ui_scale=valid_scale(load_appearance().get("scale"));self.ui_ratio=setup_window(self,self.ui_scale)
+        self.docs_width=min(scaled(self.ui_ratio,196),max(155,int(self.winfo_screenwidth()*.19)))
+        self.tools_width=min(scaled(self.ui_ratio,330),max(245,int(self.winfo_screenwidth()*.30)))
         self.protocol("WM_DELETE_WINDOW",self.close)
         self.files=[]; self.plans={}; self.plan_history=PlanHistory(); self.events=queue.Queue(); self.stop=threading.Event()
         self.busy=False; self.preview_busy=False; self.images=[]; self.preview_images=None
@@ -148,6 +158,13 @@ class App(tk.Tk):
         self.bind("<Control-y>",lambda e:self.redo_plan() if not isinstance(e.widget,(tk.Entry,ttk.Entry,tk.Text,ttk.Spinbox,ttk.Combobox)) else None)
         self.bind("<Control-s>",lambda e:self.save_studio_session())
         self.bind("<F1>",lambda e:self.instructions() if not (self.busy or self.preview_busy) else None)
+        self.bind("<Control-Shift-O>",lambda e:self.add_folder())
+        self.bind("<Control-Prior>",lambda e:self.step_page(-1) if not (self.busy or self.preview_busy) else None)
+        self.bind("<Control-Next>",lambda e:self.step_page(1) if not (self.busy or self.preview_busy) else None)
+        self.bind("<F6>",lambda e:self.focus_panes());self.bind("<Shift-F6>",lambda e:self.focus_panes(True))
+        self.file_drop=WindowsFileDrop(self,self.accept_drop)
+        self.drop_hint.configure(text="Trascina qui uno o più PDF" if self.file_drop.active else "Aggiungi PDF (Ctrl+O)")
+        if self.scale_limited:self.status.set("Scala adattata allo spazio disponibile sullo schermo.")
 
     def apply_appearance(self,value,persist=False):
         if value not in THEME_CHOICES:value="auto"
@@ -162,7 +179,7 @@ class App(tk.Tk):
         for name,fg,size,weight in (("Card.TLabel","text",10,"normal"),("Brand.TLabel","text",17,"bold"),("Muted.TLabel","muted",9,"normal"),("Section.TLabel","text",12,"bold")):
             s.configure(name,background=c["card"] if name in ("Card.TLabel","Brand.TLabel") else c["bg"],foreground=c[fg],font=("Segoe UI",size,weight))
         s.configure("TButton",background=c["card"],foreground=c["text"],padding=(8,5),bordercolor=c["line"],relief="flat")
-        s.map("TButton",background=[("disabled",c["disabled"]),("active",c["selected"])],foreground=[("disabled",c["disabled_text"])])
+        s.map("TButton",background=[("disabled",c["disabled"]),("active",c["selected"])],foreground=[("disabled",c["disabled_text"])],bordercolor=[("focus",c["accent"])])
         s.configure("Accent.TButton",background=c["accent"],foreground=c["button"],bordercolor=c["accent"],font=("Segoe UI",10,"bold"))
         s.map("Accent.TButton",background=[("disabled",c["disabled"]),("active",c["active"])],foreground=[("disabled",c["disabled_text"]),("active",c["button"])])
         s.configure("Thumb.TButton",padding=3,anchor="center")
@@ -173,7 +190,7 @@ class App(tk.Tk):
         for st in ("TEntry","TCombobox","TSpinbox"):
             s.configure(st,fieldbackground=c["card"],background=c["raised"],foreground=c["text"],insertcolor=c["text"],arrowcolor=c["text"])
             s.map(st,fieldbackground=[("disabled",c["disabled"]),("readonly",c["card"])],foreground=[("disabled",c["disabled_text"]),("readonly",c["text"])])
-        s.configure("Treeview",background=c["card"],fieldbackground=c["card"],foreground=c["text"],rowheight=27)
+        s.configure("Treeview",background=c["card"],fieldbackground=c["card"],foreground=c["text"],rowheight=scaled(self.ui_ratio,27))
         s.configure("Treeview.Heading",background=c["raised"],foreground=c["text"])
         s.map("Treeview",background=[("selected",c["selected"])],foreground=[("selected",c["text"])])
         s.configure("TNotebook",background=c["bg"]);s.configure("TNotebook.Tab",background=c["raised"],foreground=c["text"])
@@ -202,24 +219,26 @@ class App(tk.Tk):
         ttk.Label(head,text="Studio documenti",style="Card.TLabel").pack(side="left")
         ttk.Label(head,text="v"+VERSION+" · Offline",style="Card.TLabel").pack(side="right",padx=(8,0))
         self.btn(head,"Lingua / Language",self.choose_language).pack(side="right",padx=4)
+        self.btn(head,"Scala interfaccia…",self.choose_scale).pack(side="right",padx=4)
         self.theme_choice=tk.StringVar(value="Sistema")
         appearance=ttk.Combobox(head,textvariable=self.theme_choice,values=["Sistema","Chiaro","Scuro"],state="readonly",width=10)
         appearance.pack(side="right",padx=4)
         appearance.bind("<<ComboboxSelected>>",lambda e:self.apply_appearance({"Sistema":"auto","Chiaro":"light","Scuro":"dark"}[self.theme_choice.get()],True))
         toolstrip=ttk.Frame(self,padding=(11,6));toolstrip.pack(fill="x")
         actions=(("Aggiungi PDF",self.add),("Aggiungi cartella…",self.add_folder),("Centro documenti…",self.open_document_studio),("Archivio e sicurezza…",self.open_security_studio),("Stampa professionale…",self.open_print_studio),("Ottimizza PDF…",self.open_optimizer),("Organizza pagine…",self.open_organizer),("Salva sessione…",self.save_studio_session),("Apri sessione…",self.load_studio_session),("Cronologia…",self.show_history))
+        cols=5 if self.winfo_screenwidth()/self.ui_ratio>=1200 else 4
         for i,(label,action) in enumerate(actions):
-            self.btn(toolstrip,label,action).grid(row=i//5,column=i%5,sticky="ew",padx=(0,3),pady=2)
-        for i in range(5):toolstrip.columnconfigure(i,weight=1)
+            self.btn(toolstrip,label,action).grid(row=i//cols,column=i%cols,sticky="ew",padx=(0,3),pady=2)
+        for i in range(cols):toolstrip.columnconfigure(i,weight=1)
         body=ttk.Frame(self,padding=(10,5,10,5)); body.pack(fill="both",expand=True)
-        docs=ttk.Frame(body,width=196);docs.pack(side="left",fill="y",padx=(0,10));docs.pack_propagate(False)
+        docs=ttk.Frame(body,width=self.docs_width);docs.pack(side="left",fill="y",padx=(0,10));docs.pack_propagate(False)
         self.section(docs,"Documenti")
         self.list=tk.Listbox(docs,height=5,font=("Segoe UI",10),selectmode="browse",exportselection=False,relief="flat",highlightthickness=1)
-        self.list.pack(fill="x");self.list.bind("<<ListboxSelect>>",self.selection)
+        self.list.pack(fill="x");self.drop_hint=ttk.Label(docs,text="Aggiungi PDF (Ctrl+O)",style="Muted.TLabel",wraplength=self.docs_width-10);self.drop_hint.pack(anchor="w",pady=3);self.list.bind("<<ListboxSelect>>",self.selection)
         self.btn(docs,"Rimuovi",self.remove).pack(fill="x",pady=(4,0))
-        ttk.Label(docs,textvariable=self.metrics,wraplength=184).pack(anchor="w",pady=(4,0))
+        ttk.Label(docs,textvariable=self.metrics,wraplength=self.docs_width-12).pack(anchor="w",pady=(4,0))
         self.btn(docs,"Seleziona pagine…",self.edit_plan).pack(fill="x",pady=(5,0))
-        ttk.Label(docs,textvariable=self.plan_label,wraplength=184).pack(anchor="w",pady=(3,0))
+        ttk.Label(docs,textvariable=self.plan_label,wraplength=self.docs_width-12).pack(anchor="w",pady=(3,0))
         undo=ttk.Frame(docs);undo.pack(fill="x",pady=5)
         self.btn(undo,"Annulla",self.undo_plan).pack(side="left",expand=True,fill="x")
         self.btn(undo,"Ripeti",self.redo_plan).pack(side="left",expand=True,fill="x")
@@ -227,9 +246,9 @@ class App(tk.Tk):
         self.thumb_panel=ttk.Frame(docs);self.thumb_panel.pack(fill="both",expand=True)
         self.thumb_grid=ttk.Frame(self.thumb_panel);self.thumb_grid.pack(fill="x")
         for n in range(2):self.thumb_grid.columnconfigure(n,weight=1,uniform="thumb")
-        self.thumb_hint=ttk.Label(self.thumb_panel,text="Aggiungi un PDF per vedere le miniature.",style="Muted.TLabel",wraplength=184)
+        self.thumb_hint=ttk.Label(self.thumb_panel,text="Aggiungi un PDF per vedere le miniature.",style="Muted.TLabel",wraplength=self.docs_width-12)
         self.thumb_hint.pack(anchor="w",pady=(7,0))
-        sidebar=ttk.Frame(body,width=330); sidebar.pack(side="right",fill="y",padx=(10,0)); sidebar.pack_propagate(False)
+        sidebar=ttk.Frame(body,width=self.tools_width); sidebar.pack(side="right",fill="y",padx=(10,0)); sidebar.pack_propagate(False)
         # Scrollable sidebar fits smaller screens.
         canvas=tk.Canvas(sidebar,background=self.colors["bg"],highlightthickness=0); self.settings_canvas=canvas; scroll=ttk.Scrollbar(sidebar,orient="vertical",command=canvas.yview)
         scroll.pack(side="right",fill="y"); canvas.pack(side="left",fill="both",expand=True); canvas.configure(yscrollcommand=scroll.set)
@@ -277,17 +296,17 @@ class App(tk.Tk):
         ttk.Label(row,textvariable=self.vars["shadow"],width=4).pack(side="right")
         scale=ttk.Scale(side,from_=0,to=100,variable=self.vars["shadow"],command=lambda value:self.vars["shadow"].set(round(float(value))))
         scale.pack(fill="x",pady=(0,4)); self.controls.append(scale)
-        ttk.Label(side,text="Controlla l’anteprima su fotografie, timbri e note tenui.",wraplength=310).pack(anchor="w",pady=(2,4))
+        ttk.Label(side,text="Controlla l’anteprima su fotografie, timbri e note tenui.",wraplength=self.tools_width-20).pack(anchor="w",pady=(2,4))
         self.section(side,"Formato di uscita")
         self.combo(side,"Dimensione pagine","paper_size",["Originale","A3","A4","A5"])
         self.combo(side,"Orientamento","format_orientation",["Verticale","Orizzontale","Auto"])
         self.combo(side,"Margine minimo (mm)","margin_mm",[0,3,5,10,15,20,25,30])
-        ttk.Label(side,text="Il formato si applica a tutte le pagine conservate, anche digitali o non selezionate. Adatta senza deformare; margini bianchi.",wraplength=310).pack(anchor="w",pady=(2,4))
+        ttk.Label(side,text="Il formato si applica a tutte le pagine conservate, anche digitali o non selezionate. Adatta senza deformare; margini bianchi.",wraplength=self.tools_width-20).pack(anchor="w",pady=(2,4))
 
         self.section(side,"Destinazione")
         ttk.Entry(side,textvariable=self.directory,state="readonly").pack(fill="x",pady=(0,3))
         self.btn(side,"Scegli cartella",self.folder).pack(fill="x")
-        ttk.Label(side,text="Se vuota: cartella del documento originale.",wraplength=310).pack(anchor="w",pady=4)
+        ttk.Label(side,text="Se vuota: cartella del documento originale.",wraplength=self.tools_width-20).pack(anchor="w",pady=4)
         # Bind the mouse wheel to sidebar children, preserving combo selection.
         def bind_scroll(widget):
             if not isinstance(widget, (ttk.Combobox,tk.Listbox)):
@@ -361,6 +380,22 @@ class App(tk.Tk):
         self.btn(actions,"Guida (F1)",self.instructions).pack(side="left")
         self.btn(actions,"Diagnostica…",self.diagnostics).pack(side="left",padx=6)
         self.btn(actions,"Verifica aggiornamenti…",self.check_updates).pack(side="left",padx=4)
+
+    def focus_panes(self,reverse=False):
+        return cycle_focus(self,[self.list,self.page_entry,self.preview_button,self.start_button],reverse)
+    def accept_drop(self,names):
+        if self.busy or self.preview_busy:
+            self.status.set("Attendi il completamento dell’operazione prima di trascinare file.");return
+        paths=dropped_pdfs(names)
+        if not paths:self.status.set("Trascina soltanto file PDF esistenti.");return
+        self.add_paths(paths);self.status.set("PDF aggiunti alla coda.")
+    def choose_scale(self):
+        if self.busy or self.preview_busy:return
+        value=simpledialog.askinteger("Scala interfaccia…","Scegli 100, 125, 150, 175 o 200 (%). Al riavvio, adattata allo spazio disponibile.",initialvalue=self.ui_scale,minvalue=100,maxvalue=200,parent=self)
+        if value is None:return
+        if value not in SCALES:messagebox.showerror("Scala interfaccia…","Scala non valida.",parent=self);return
+        try:save_theme(self.theme,value);self.status.set("Scala salvata. Riavvia il programma per applicarla.")
+        except OSError as e:messagebox.showerror("Scala interfaccia…",str(e),parent=self)
 
     def choose_language(self):
         if self.busy or self.preview_busy:return
@@ -502,7 +537,7 @@ class App(tk.Tk):
         if not sel or not self.page_count:
             self.thumb_hint.configure(text="Aggiungi un PDF per vedere le miniature.");return
         path=self.files[sel[0]]
-        pages=thumbnail_pages(self.page_count,current,limit=4 if self.winfo_height()>=780 else 2)
+        pages=thumbnail_pages(self.page_count,current,limit=4 if self.winfo_height()/self.ui_ratio>=780 else 2)
         # A single worker and a single latest pending request bound resource use.
         request=(self._thumb_generation,path,pages)
         self._thumb_request=request
@@ -899,6 +934,7 @@ class App(tk.Tk):
             panel.create_image(cw/2,ch/2,image=rendered,anchor="center")
             if reset: panel.xview_moveto(0); panel.yview_moveto(0)
     def destroy(self):
+        if hasattr(self,"file_drop"):self.file_drop.close()
         for attr in ("_poll_job","preview_resize_job","_thumb_job","_theme_job"):
             job=getattr(self,attr,None)
             if job:

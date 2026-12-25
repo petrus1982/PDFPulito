@@ -29,7 +29,7 @@ ASSETS = {
     'validator/cli-1.30.4.jar': '61f833f6766ca277784fe70b2048161b2ca65ee0de2f3ba092b822ba883c63ac',
 }
 # Explicit application allowlist: do not copy any old executable or arbitrary archive code.
-APP_FILES = '''app.py archive_security.py bootstrap.py cli.py compare_convert.py diagnostics.py engine.py optimize.py optimize_cli.py optimize_ui.py organizer.py organizer_cli.py organizer_ui.py print_cli.py print_layout.py print_ui.py productivity.py productivity_cli.py productivity_ui.py profiles.py release_ui.py restoration.py security_cli.py security_ui.py version.py i18n.py i18n_en.json ui_i18n.py studio_tools.py update_check.py Diagnostica_PDFPulito.bat GUIDA_RAPIDA.txt GUIDA_RAPIDA_EN.txt README_EN.md COLLAUDO_110.md LICENSE THIRD_PARTY.md requirements.txt'''.split()
+APP_FILES = '''app.py archive_security.py bootstrap.py cli.py compare_convert.py diagnostics.py engine.py optimize.py optimize_cli.py optimize_ui.py organizer.py organizer_cli.py organizer_ui.py print_cli.py print_layout.py print_ui.py productivity.py productivity_cli.py productivity_ui.py profiles.py release_ui.py restoration.py security_cli.py security_ui.py version.py i18n.py i18n_en.json ui_i18n.py studio_tools.py desktop_tools.py update_check.py Diagnostica_PDFPulito.bat GUIDA_RAPIDA.txt GUIDA_RAPIDA_EN.txt README_EN.md COLLAUDO_110.md LICENSE THIRD_PARTY.md requirements.txt'''.split()
 
 
 def digest(path):

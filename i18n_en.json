@@ -1086,5 +1086,15 @@
   "Contattare GitHub per verificare l’ultima release stabile? Nessun file verrà scaricato o installato.": "Contact GitHub to check the latest stable release? No file will be downloaded or installed.",
   "Nuova versione stabile disponibile.": "A newer stable version is available.",
   "Nessuna versione stabile più recente.": "No newer stable version.",
-  "Verifica completata.": "Check complete."
+  "Verifica completata.": "Check complete.",
+  "Trascina qui uno o più PDF": "Drop one or more PDFs here",
+  "Aggiungi PDF (Ctrl+O)": "Add PDFs (Ctrl+O)",
+  "Scala interfaccia…": "Interface scale…",
+  "Attendi il completamento dell’operazione prima di trascinare file.": "Wait for the current operation to finish before dropping files.",
+  "Trascina soltanto file PDF esistenti.": "Drop existing PDF files only.",
+  "PDF aggiunti alla coda.": "PDFs added to the queue.",
+  "Scala non valida.": "Invalid scale.",
+  "Scala salvata. Riavvia il programma per applicarla.": "Scale saved. Restart the application to apply it.",
+  "Scala adattata allo spazio disponibile sullo schermo.": "Scale adjusted to fit the available screen space.",
+  "Scegli 100, 125, 150, 175 o 200 (%). Al riavvio, adattata allo spazio disponibile.": "Choose 100, 125, 150, 175 or 200 (%). Adjusted to available space on restart."
 }
