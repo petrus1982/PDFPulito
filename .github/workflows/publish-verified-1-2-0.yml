@@ -1,0 +1,100 @@
+name: Publish exact author-tested PDFPulito 1.2.0 assets
+on:
+  push:
+    branches: ['publish/1.2.0-verified']
+permissions:
+  contents: write
+  actions: read
+jobs:
+  publish:
+    if: github.event.repository.private == false && github.event.head_commit.message == 'Publish exact author-tested stable assets'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Verify and publish exact previously tested artifacts
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          export GH_REPO="$GITHUB_REPOSITORY"
+          tag='v1.2.0'
+          target='fc5716c4199385e445e7b52723a2c969dbd48fda'
+          if gh release view "$tag" > /dev/null 2>&1; then echo "Release already exists; stop without changes"; exit 1; fi
+          if gh api "repos/$GH_REPO/git/ref/tags/$tag" > /dev/null 2>&1; then echo "Tag already exists; stop without changes"; exit 1; fi
+          gh api "repos/$GH_REPO/actions/runs/51926132621" --jq '[.conclusion,.head_sha] | @tsv' | grep -Fx $'success\tfc5716c4199385e445e7b52723a2c969dbd48fda'
+          mkdir -p out
+          gh api "repos/$GH_REPO/actions/artifacts/17903456811/zip" > "out/PDFPulito_1.2.0_Windows_Setup_unsigned.exe.download"
+          gh api "repos/$GH_REPO/actions/artifacts/17903093083/zip" > "out/PDFPulito_1.2.0_Windows_Portable_unsigned.zip.download"
+          gh api "repos/$GH_REPO/actions/artifacts/17902993542/zip" > "out/PDFPulito_Stable_Preparation_Kit.zip.download"
+          python - <<'PY'
+          import hashlib, pathlib, zipfile, shutil
+          p=pathlib.Path('out')
+          items=[["PDFPulito_1.2.0_Windows_Setup_unsigned.exe","0f8e5036144f164cc10cd27b823abced6dfaa8d3661f781ed96f0520d554dd59"],["PDFPulito_1.2.0_Windows_Portable_unsigned.zip","ba7eaf874cd7086e25d1aa7e45e01ea11288e03dc3da230af8fa776cbd222216"],["PDFPulito_Stable_Preparation_Kit.zip","7ad81a134b1f8f58494a3606af2075b649f27bd90c1701fb56cfb49c0324df18"]]
+          def sha(f):
+              with open(f,'rb') as s: return hashlib.file_digest(s,'sha256').hexdigest()
+          for name,expected in items:
+              raw=p/(name+'.download')
+              dest=p/name
+              if sha(raw)==expected:
+                  raw.rename(dest)
+              else:
+                  with zipfile.ZipFile(raw) as z:
+                      assert z.namelist()==[name], 'Unexpected artifact contents'
+                      with z.open(name) as a, dest.open('wb') as b: shutil.copyfileobj(a,b)
+                  assert sha(dest)==expected,'Artifact SHA-256 mismatch'
+                  raw.unlink()
+              print(name,sha(dest))
+          kit=p/'PDFPulito_Stable_Preparation_Kit.zip'
+          source='PDFPulito_Final_Source.zip'
+          with zipfile.ZipFile(kit) as z:
+              assert z.testzip() is None
+              assert 'https://github.com/petrus1982/PDFPulito/tree/fc5716c4199385e445e7b52723a2c969dbd48fda' in z.read('SOURCE_REVISION.txt').decode()
+              (p/source).write_bytes(z.read(source))
+              lines=z.read('SHA256.txt').decode().splitlines()
+              for line in lines:
+                  digest,filename=line.split('  ',1)
+                  assert filename in [s[0] for s in items]+[source]
+                  assert sha(p/filename)==digest
+          files=list(p.iterdir())
+          (p/'SHA256.txt').write_text(''.join(f'{sha(f)}  {f.name}\n' for f in sorted(files)))
+          PY
+          cat > notes.md <<'END_NOTES'
+          ## Italiano
+          Versione stabile per Windows 10/11 x64, bilingue. Interfaccia Studio con temi chiaro/scuro/sistema, nuova anteprima comparativa, miniature, trascinamento, sessioni e annulla/ripeti del piano pagine; OCR offline migliorato. 286 test automatizzati superati e 4.956 file verificati tra setup e portable. L'autore ha installato e collaudato entrambi i pacchetti finali con esito positivo il 26/12/2026. Gli 11 test Acrobat Reader si riferiscono alla RC1, non a una certificazione Adobe.
+          
+          ## English
+          Stable Windows 10/11 x64 bilingual release. Studio interface with light/dark/system themes, comparison preview, thumbnails, drag-and-drop, sessions, page-plan undo/redo and improved offline OCR. 286 automated tests passed and 4,956 files verified between setup and portable. Both exact final packages were successfully tested by the author. All 11 Acrobat Reader checks were on RC1; no Adobe certification.
+          
+          ## Licenze / Licenses
+          AGPL v3. Source supplement for dependencies (same verified archive): [corresponding dependency sources](https://github.com/petrus1982/PDFPulito/releases/download/v1.0.0-rc.1/PDFPulito_1.0.0_Dipendenze_Sorgenti.zip), SHA-256 `f3d4be4685bfddb398562c9854451b9823fea50401d241e76d5d6abf9c79a108`.
+          
+          ## Download e sicurezza / Downloads and security
+          - Setup: chiudere tutte le istanze, eseguire il backup delle preferenze e dei dati prima dell'aggiornamento. / Close all instances and back up preferences and data before upgrading.
+          - Portable: estrarre tutto in una nuova cartella. / Extract the entire archive into a new folder.
+          - SHA256.txt: confrontare gli hash dei pacchetti prima dell'uso. / Verify package hashes before use.
+          - Final_Source.zip: sorgenti del commit esatto; il kit contiene guide, screenshot, inventario licenze e documentazione del collaudo. / Exact source and preparation kit with guides, screenshots, license inventory and QA documentation.
+          - **Binari non firmati digitalmente (Authenticode).** Non aggirare blocchi di sicurezza. Microsoft/WinGet e firma digitale non costituiscono approvazioni di questa release. / **Unsigned binaries.** Do not bypass security restrictions. No Microsoft/WinGet or digital-signing approval is claimed.
+          - I dati delle anteprime restano separati. / Preview data remains separate.
+          
+          [Portale ufficiale / Official portal](https://petrus1982.github.io/) · [Build verificata / Verified build](https://github.com/petrus1982/PDFPulito/actions/runs/51926132621) · [Commit esatto / Exact commit](https://github.com/petrus1982/PDFPulito/tree/fc5716c4199385e445e7b52723a2c969dbd48fda)
+          END_NOTES
+          gh release create "$tag" out/* --draft --target "$target" --title "PDFPulito 1.2.0" --notes-file notes.md
+          id=$(gh api "repos/$GH_REPO/releases/tags/$tag" --jq .id 2>/dev/null || gh api "repos/$GH_REPO/releases" --jq '.[] | select(.tag_name=="v1.2.0" and .draft==true) | .id')
+          test -n "$id"
+          gh api "repos/$GH_REPO/releases/$id/assets" > assets.json
+          python - <<'PY'
+          import json,pathlib,hashlib
+          p=pathlib.Path('out')
+          assets=json.load(open('assets.json'))
+          assert {a['name'] for a in assets}=={f.name for f in p.iterdir()},'Missing or extra assets'
+          for a in assets:
+            f=p/a['name']
+            with f.open('rb') as s: digest=hashlib.file_digest(s,'sha256').hexdigest()
+            assert a['state']=='uploaded' and a['size']==f.stat().st_size and a['digest']=='sha256:'+digest, a['name']
+            print('Verified release asset',a['name'],digest)
+          PY
+          gh release edit "$tag" --draft=false --latest
+          gh api "repos/$GH_REPO/git/ref/tags/$tag" --jq .object.sha | grep -Fx "$target"
+          gh release view "$tag" --json isDraft,isPrerelease,tagName,url,assets
+          
