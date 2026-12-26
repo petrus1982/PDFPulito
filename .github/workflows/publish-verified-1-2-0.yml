@@ -20,7 +20,6 @@ jobs:
           export GH_REPO="$GITHUB_REPOSITORY"
           tag='v1.2.0'
           target='fc5716c4199385e445e7b52723a2c969dbd48fda'
-          if gh release view "$tag" > /dev/null 2>&1; then echo "Release already exists; stop without changes"; exit 1; fi
           if gh api "repos/$GH_REPO/git/ref/tags/$tag" > /dev/null 2>&1; then echo "Tag already exists; stop without changes"; exit 1; fi
           gh api "repos/$GH_REPO/actions/runs/51926132621" --jq '[.conclusion,.head_sha] | @tsv' | grep -Fx $'success\tfc5716c4199385e445e7b52723a2c969dbd48fda'
           mkdir -p out
@@ -79,9 +78,13 @@ jobs:
           
           [Portale ufficiale / Official portal](https://petrus1982.github.io/) · [Build verificata / Verified build](https://github.com/petrus1982/PDFPulito/actions/runs/51926132621) · [Commit esatto / Exact commit](https://github.com/petrus1982/PDFPulito/tree/fc5716c4199385e445e7b52723a2c969dbd48fda)
           END_NOTES
-          gh release create "$tag" out/* --draft --target "$target" --title "PDFPulito 1.2.0" --notes-file notes.md
-          id=$(gh api "repos/$GH_REPO/releases/tags/$tag" --jq .id 2>/dev/null || gh api "repos/$GH_REPO/releases" --jq '.[] | select(.tag_name=="v1.2.0" and .draft==true) | .id')
-          test -n "$id"
+          id=498260947
+          gh api "repos/$GH_REPO/releases/$id" > draft.json
+          python - <<'PY'
+          import json
+          d=json.load(open('draft.json'))
+          assert d['draft'] and d['tag_name']=='v1.2.0' and d['target_commitish']=='fc5716c4199385e445e7b52723a2c969dbd48fda', d
+          PY
           gh api "repos/$GH_REPO/releases/$id/assets" > assets.json
           python - <<'PY'
           import json,pathlib,hashlib
@@ -94,7 +97,14 @@ jobs:
             assert a['state']=='uploaded' and a['size']==f.stat().st_size and a['digest']=='sha256:'+digest, a['name']
             print('Verified release asset',a['name'],digest)
           PY
-          gh release edit "$tag" --draft=false --latest
+          gh api -X PATCH "repos/$GH_REPO/releases/$id" -F draft=false -f make_latest=true -f tag_name="$tag" -f target_commitish="$target" --jq '{html_url,draft,prerelease,tag_name}'
           gh api "repos/$GH_REPO/git/ref/tags/$tag" --jq .object.sha | grep -Fx "$target"
           gh release view "$tag" --json isDraft,isPrerelease,tagName,url,assets
+          mkdir -p public-download
+          for file in out/*; do
+            name=$(basename "$file")
+            curl --fail --location --retry 2 --silent --show-error "https://github.com/$GH_REPO/releases/download/$tag/$name" -o "public-download/$name"
+            cmp "$file" "public-download/$name"
+            echo "Public download verified: $name"
+          done
           
