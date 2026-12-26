@@ -19,7 +19,7 @@ def pe_version(path):
             signature,structver,ms,ls,pms,pls=struct.unpack_from("<6I",data,idx)
             if structver in (0,0x10000):versions.append((ms,ls,pms,pls))
     assert (65538,0,65538,0) in versions,versions
-    assert "1.2.0-rc.1".encode("utf-16le") in data
+    assert "1.2.0".encode("utf-16le") in data
     print(f"{path.name}: PE valido, risorsa versione 1.2.0.0 verificata",flush=True)
 def main():
     payload,setup,portable,out,seven=map(Path,sys.argv[1:])
