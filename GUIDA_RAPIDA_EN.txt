@@ -1,10 +1,10 @@
-PDFPulito 1.2.0-rc.1 • Pietro Morena
-Free, offline software, licensed under GNU AGPL v3. Unpublished development version; the stable 1.1.0 remains unchanged.
+PDFPulito 1.2.0 • Pietro Morena
+Free, offline software, licensed under GNU AGPL v3. Unpublished final-version build; the stable 1.1.0 remains unchanged.
 
 ## Interface language
 Use Lingua / Language in the top bar. Choose Italiano, English or System (automatic). Your preference is saved per Windows user. Applying immediately restarts the interface and clears unsaved queue/settings. OCR language is independent.
 
-## Studio: new development features
+## Studio: new features
 Choose System, Light or Dark. Set the 100–200% interface scale and restart: available screen space may limit effective scaling. Drop PDFs into the window or press Ctrl+O; the queue does not start automatically.
 Save session creates a new JSON with local paths, profile, page plan and destination; keep it private. Open session checks source sizes and modification times. Save before changing language. Undo/redo affects only the page plan, not previously exported files. Ctrl+S saves a session, F6/Shift+F6 switches panes and Ctrl+PageUp/PageDown changes pages.
 Choose a thumbnail; Assess quality gives suggestions to confirm and Estimate size samples up to five retained pages. The estimate is not a guarantee. Review the preview and the complete processed output.
@@ -46,4 +46,4 @@ The installer and executable are unsigned. Verify origin and SHA-256. Do not byp
 The full English manual, limitations and CLI examples are included in README_EN.md. No account or paid service is required.
 
 ## Personal Windows 11 acceptance test
-Use synthetic or disposable copies and a separate output folder; test Italian/English, light/dark, rotation, OCR, sessions, interruption and resume. Verify outputs open and are searchable, originals remain unchanged, and uninstalling the development build does not touch the stable build or documents. If a security check blocks a file, do not bypass it; report the error.
+Use synthetic or disposable copies and a separate output folder; test Italian/English, light/dark, rotation, OCR, sessions, interruption and resume. Verify outputs open and are searchable, originals remain unchanged, and uninstalling the final build preserves preferences, preview data and documents. If a security check blocks a file, do not bypass it; report the error.
