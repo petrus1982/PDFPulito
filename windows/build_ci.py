@@ -146,9 +146,9 @@ def main():
     windows = ROOT / 'windows'
     run([nsis, '/INPUTCHARSET', 'UTF8', '/DOUTPUT=' + str(payload / 'PDFPulito.exe'), 'launcher.nsi'], cwd=windows)
     run([sys.executable, windows / 'uninstall_manifest.py', payload, windows / 'uninstall_payload.nsh'])
-    setup = output / 'PDFPulito_1.2.0-rc.1_Windows_Setup_unsigned.exe'
+    setup = output / 'PDFPulito_1.2.0_Windows_Setup_unsigned.exe'
     run([nsis, '/INPUTCHARSET', 'UTF8', '/DPAYLOAD=' + str(payload), '/DOUTPUT=' + str(setup), 'installer.nsi'], cwd=windows)
-    portable = output / 'PDFPulito_1.2.0-rc.1_Windows_Portable_unsigned.zip'
+    portable = output / 'PDFPulito_1.2.0_Windows_Portable_unsigned.zip'
     with zipfile.ZipFile(portable, 'w', compression=zipfile.ZIP_DEFLATED, compresslevel=6) as z:
         for p in sorted(payload.rglob('*')):
             if p.is_file():
@@ -172,7 +172,7 @@ def main():
     actual = manifest(installed)
     mismatch = [name for name, sha in expected.items() if actual.get(name) != sha]
     extras = set(actual) - set(expected)
-    if mismatch or extras != {'PDFPulito-dev.install-marker', 'Disinstalla.exe'}:
+    if mismatch or extras != {'PDFPulito.install-marker', 'Disinstalla.exe'}:
         raise RuntimeError(f'Installed payload mismatch: {mismatch}; extra files: {extras}')
     print(f'Installer: {len(expected)} installed files match exactly', flush=True)
     run([installed / 'python' / 'python.exe', '-X', 'utf8', '-E', '-s', '-B', 'diagnostics.py'], cwd=installed, env=env)
@@ -180,6 +180,35 @@ def main():
     run([installed / 'Disinstalla.exe', '/S', '_?=' + str(installed)])
     if not marker.is_file() or marker.read_text(encoding='utf-8') != 'keep' or (installed / 'PDFPulito.exe').exists():
         raise RuntimeError('Uninstall preservation check failed')
+    # Exercise an actual 1.1.0 -> 1.2.0 in-place Windows setup upgrade.
+    # Authenticate the old official installer against its published SHA-256.
+    import json
+    req = urllib.request.Request('https://api.github.com/repos/petrus1982/PDFPulito/releases/tags/v1.1.0', headers={'User-Agent':'PDFPulito-upgrade-QA','Accept':'application/vnd.github+json'})
+    with urllib.request.urlopen(req,timeout=60) as response:
+        release=json.load(response)
+    assets=[a for a in release['assets'] if a['name'].lower()=='pdfpulito_1.1.0_windows_setup.exe']
+    if len(assets)!=1: raise RuntimeError('Expected exactly one previous stable installer')
+    old=work/'previous_setup.exe'
+    with urllib.request.urlopen(assets[0]['browser_download_url'],timeout=180) as r,old.open('wb') as f: shutil.copyfileobj(r,f)
+    verify(old,'81e677c82b2fb2a4dfda8b01b62b27805621b0ca885ce0c6da0d3aee72048a1f')
+    upgrade=work/'upgrade-install'
+    run([old,'/S','/D='+str(upgrade)])
+    if not (upgrade/'PDFPulito.install-marker').is_file(): raise RuntimeError('Previous setup failed')
+    user=upgrade/'user-preserved.txt';user.write_text('keep',encoding='utf-8')
+    isolated=work/'upgrade-appdata';prefs=isolated/'PDFPulito'/'preferences.json'
+    prefs.parent.mkdir(parents=True);prefs.write_text('{"language":"en","custom":"keep"}',encoding='utf-8')
+    preview=isolated/'PDFPulito-dev'/'preferences.json';preview.parent.mkdir();preview.write_text('{"language":"it"}',encoding='utf-8')
+    preview_before=preview.read_bytes()
+    upgrade_env={**env,'APPDATA':str(isolated),'PDFPULITO_CONFIG_DIR':''}
+    run([setup,'/S','/D='+str(upgrade)],env=upgrade_env)
+    upgraded=manifest(upgrade)
+    if any(upgraded.get(k)!=v for k,v in expected.items()):raise RuntimeError('Upgrade payload mismatch')
+    run([upgrade/'python'/'python.exe','-X','utf8','-E','-s','-B','-c',"import i18n; assert i18n.load_preference()=='en'; i18n.save_preference('en')"],cwd=upgrade,env=upgrade_env)
+    assert json.loads(prefs.read_text(encoding='utf-8'))=={'language':'en','custom':'keep'}
+    assert preview.read_bytes()==preview_before and user.read_text(encoding='utf-8')=='keep'
+    run([upgrade/'Disinstalla.exe','/S','_?='+str(upgrade)],env=upgrade_env)
+    assert user.read_text(encoding='utf-8')=='keep' and prefs.is_file() and preview.read_bytes()==preview_before
+    print('PASS: verified old 1.1.0 installer -> 1.2.0; stable preferences, preview preferences and unknown user file preserved.',flush=True)
     report = '\n'.join(f'{digest(p)}  {p.name}' for p in (setup, portable)) + '\n'
     (output / 'SHA256.txt').write_text(report, encoding='utf-8')
     print('Unsigned Windows build completed; no official release published.\n' + report, flush=True)
