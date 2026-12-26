@@ -1,5 +1,5 @@
 PDFPulito 1.2.0 • Pietro Morena
-Software gratuito, offline, licenza GNU AGPL v3. Build definitiva non pubblicata. La stabile 1.1.0 rimane invariata.
+Software gratuito, offline, licenza GNU AGPL v3. Build stabile pubblicata. La stabile 1.1.0 rimane invariata.
 
 ## Lingua dell’interfaccia
 Usa Lingua / Language nella barra superiore. Italiano, English o Sistema (automatico); la preferenza viene salvata per l’utente Windows. Il cambio immediato riavvia l’interfaccia e azzera la coda non salvata. La lingua OCR è indipendente.

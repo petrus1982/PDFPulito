@@ -4,11 +4,11 @@ Free, open-source desktop software for cleaning, restoring, organizing, optimizi
 
 ## What's new in 1.2.0
 
-See [RC_NOTES.md](RC_NOTES.md) and GUIDA_RAPIDA_EN.txt for Studio themes, sessions, previews, drag and drop, quality suggestions, size estimation and improved OCR. This unpublished final-version build uses the stable 1.1.0 identity. Close all instances and back up preferences, sessions and profiles first. The PDFPulito-dev directory remains untouched; no automatic merge. Historical sections document retained functionality.
+See [RC_NOTES.md](RC_NOTES.md) and GUIDA_RAPIDA_EN.txt for Studio themes, sessions, previews, drag and drop, quality suggestions, size estimation and improved OCR. This published stable 1.2.0 release uses the stable 1.1.0 identity. Close all instances and back up preferences, sessions and profiles first. The PDFPulito-dev directory remains untouched; no automatic merge. Historical sections document retained functionality.
 
 ## Installation and safety
 - Windows 10/11 x64. Portable: extract the entire ZIP into a new folder and run PDFPulito.exe. Keep the bundled Python, tessdata, assets and validator folders intact. No separate Python or OCR installation or internet connection is required. Setup installs per user under %LOCALAPPDATA%\Programs\PDFPulito and offers a Start menu entry and optional desktop shortcut. Uninstall from Windows settings. Close all instances before upgrading; do not keep documents in the installation directory. The uninstaller removes known installed files and empty folders, not arbitrary user files.
-- The executables are unsigned; check SHA-256 and provenance and obey organizational security restrictions. Version 1.0.0 RC 1 was tested by the author on Windows 11 and published. Version 1.1.0 remains the published stable release; version 1.2.0 awaits final acceptance and authorization.
+- The executables are unsigned; check SHA-256 and provenance and obey organizational security restrictions. Version 1.0.0 RC 1 was tested by the author on Windows 11 and published. Version 1.2.0 is the published stable release, tested and authorized by the author.
 - Software runs offline and does not upload documents, require accounts, subscriptions or telemetry.
 - Keep original files. Treat PDF signatures, interactive forms, links, metadata, attachments and PDF/A status as separate from page appearance, and check the new PDF before using it. Never use a processed copy as a substitute for an original signed or legally authoritative document. Create new destinations; originals and existing outputs are not overwritten.
 

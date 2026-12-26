@@ -1,6 +1,8 @@
 # PDFPulito 1.2.0 — preparazione definitiva / final-version preparation
 
-Build non pubblicata, non firmata / Unpublished, unsigned build — 26 dicembre 2026.
+Build collaudata e pubblicata, non firmata / Tested and published, unsigned build — 26 dicembre 2026.
+
+**Aggiornamento dopo la preparazione / Post-preparation update:** l’autore ha collaudato entrambe le build definitive e autorizzato la pubblicazione. [Release stabile / Stable release](https://github.com/petrus1982/PDFPulito/releases/tag/v1.2.0). Il testo seguente conserva il contesto storico della preparazione.
 Pietro Morena • Windows x64 • AGPL v3 • Italiano / English.
 
 ## Italiano

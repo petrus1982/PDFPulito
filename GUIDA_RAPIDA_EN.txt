@@ -1,5 +1,5 @@
 PDFPulito 1.2.0 • Pietro Morena
-Free, offline software, licensed under GNU AGPL v3. Unpublished final-version build; the stable 1.1.0 remains unchanged.
+Free, offline software, licensed under GNU AGPL v3. published stable build; the stable 1.1.0 remains unchanged.
 
 ## Interface language
 Use Lingua / Language in the top bar. Choose Italiano, English or System (automatic). Your preference is saved per Windows user. Applying immediately restarts the interface and clears unsaved queue/settings. OCR language is independent.

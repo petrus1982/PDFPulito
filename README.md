@@ -1,6 +1,8 @@
 # PDFPulito
 
-> **1.2.0 — preparazione definitiva non pubblicata / Unpublished final-version preparation.** See [RC_NOTES.md](RC_NOTES.md). Published stable 1.1.0 links below remain unchanged.
+> **PDFPulito 1.2.0 — versione stabile / stable release.** Collaudata dall'autore su Windows (installabile e portable), 286 test automatizzati superati, 4.956 file verificati. Interfaccia Studio, temi chiaro/scuro/sistema, anteprima comparativa, sessioni e OCR migliorato. Unsigned / non firmata.
+
+[Setup](https://github.com/petrus1982/PDFPulito/releases/download/v1.2.0/PDFPulito_1.2.0_Windows_Setup_unsigned.exe) · [Portable](https://github.com/petrus1982/PDFPulito/releases/download/v1.2.0/PDFPulito_1.2.0_Windows_Portable_unsigned.zip) · [SHA-256](https://github.com/petrus1982/PDFPulito/releases/download/v1.2.0/SHA256.txt) · [Sorgenti e kit / Source and kit](https://github.com/petrus1982/PDFPulito/releases/tag/v1.2.0) · [Build verificata](https://github.com/petrus1982/PDFPulito/actions/runs/51926132621)
 
 **Pulizia, restauro e organizzazione di PDF, completamente offline.**
 
@@ -8,9 +10,11 @@ Progetto open source di Pietro Morena, pensato per Windows 10/11 a 64 bit. Gratu
 
 **[Pietro Morena Software — Portale ufficiale / Official portal](https://petrus1982.github.io/)** · [Pagina di PDFPulito](https://petrus1982.github.io/progetti/pdfpulito/) · [English project page](https://petrus1982.github.io/en/projects/pdfpulito/)
 
-> **PDFPulito 1.1.0 — Italiano / English**. Versione stabile dopo la prova positiva dell’autore su Windows 11 il 24 dicembre 2026. 248 test automatizzati superati, 15 test grafici non eseguiti per indisponibilità del display, nessun errore nelle prove eseguite. Eseguibili non ancora firmati digitalmente.
+> La precedente versione 1.1.0 rimane disponibile nello storico. I pacchetti della 1.2.0 sono stati collaudati personalmente dall’autore il 26 dicembre 2026.
 
-![Interfaccia PDFPulito (1.0.0)](docs/main_100.png)
+![Interfaccia Studio 1.2.0 — tema chiaro](https://petrus1982.github.io/assets/pdfpulito-1.2.0-it-light.png)
+
+![Interfaccia Studio 1.2.0 — tema scuro](https://petrus1982.github.io/assets/pdfpulito-1.2.0-it-dark.png)
 
 ## Funzionalità
 
@@ -26,13 +30,13 @@ Progetto open source di Pietro Morena, pensato per Windows 10/11 a 64 bit. Gratu
 
 ## Download
 
-La **[release stabile 1.1.0](https://github.com/petrus1982/PDFPulito/releases/tag/v1.1.0)** è la nuova versione bilingue. Verifica gli SHA-256 prima dell’uso. La [1.0.0 RC 1](https://github.com/petrus1982/PDFPulito/releases/tag/v1.0.0-rc.1) resta disponibile.
+La **[release stabile 1.2.0](https://github.com/petrus1982/PDFPulito/releases/tag/v1.2.0)** è disponibile. Verifica gli SHA-256 prima dell’uso. Le [versioni precedenti](https://github.com/petrus1982/PDFPulito/releases) restano disponibili.
 
 - **Installabile Windows x64:** avvia il setup dopo aver verificato origine e SHA-256. Chiudi tutte le istanze del programma prima di aggiornare.
 - **Portable Windows x64:** estrai l'intero ZIP in una nuova cartella, quindi avvia PDFPulito.exe. Non spostare soltanto l'eseguibile.
 - **Sorgenti:** archivio completo della build, con componenti, istruzioni di compilazione e rapporto di collaudo. Non confondere gli ZIP automatici di GitHub con il pacchetto portable.
 - **Sorgenti integrativi delle dipendenze:** archivio dei sorgenti esatti MuPDF, Temurin, veraPDF e moduli Java identificati. Vedi [verifica delle dipendenze](docs/VERIFICA_DIPENDENZE_1.0.0.md).
-- **SHA-256:** file di controllo dei quattro artefatti della 1.1.0.
+- **SHA-256:** file di controllo degli artefatti della 1.2.0.
 
 I binari non sono firmati Authenticode. Non aggirare blocchi di sicurezza aziendali. Usa copie di documenti non riservati per i primi test.
 
@@ -52,7 +56,7 @@ Prima di aprire una segnalazione leggi [CONTRIBUTING.md](CONTRIBUTING.md). Non p
 
 ## Code signing policy / Politica di firma digitale
 
-PDFPulito non è ancora firmato. La candidatura gratuita a SignPath Foundation per la firma del software open source è stata inviata il 24 dicembre 2026; è in attesa di valutazione. Consulta la [politica di firma digitale e privacy](docs/CODE_SIGNING.md) e la [compilazione Windows verificabile](.github/workflows/windows-build.yml). La precedente RC 1 resta invariata.
+PDFPulito non è ancora firmato. La candidatura gratuita a SignPath Foundation è stata inviata il 24 dicembre 2026; non è disponibile alcuna approvazione della firma. Consulta la [politica di firma digitale e privacy](docs/CODE_SIGNING.md) e la [compilazione Windows verificabile](.github/workflows/windows-build.yml). La precedente RC 1 resta invariata.
 
 ## Licenza
 
@@ -60,4 +64,4 @@ Il codice di PDFPulito è distribuito con **GNU Affero General Public License v3
 
 ## English summary
 
-PDFPulito is a free, offline Windows x64 PDF cleaning, OCR, organization and print-preparation tool. Version 1.1.0 includes Italian/English localization with language preference, bilingual documentation, diagnostics and installer. The author confirmed successful Windows 11 operation. Both setup and portable archives are unsigned. Source code is distributed under GNU AGPL v3. See the [English manual](README_EN.md) and [release downloads](https://github.com/petrus1982/PDFPulito/releases/tag/v1.1.0).
+PDFPulito is a free, offline Windows x64 PDF cleaning, OCR, organization and print-preparation tool. Version 1.2.0 includes the new Studio interface, sessions, comparative previews and improved OCR, in addition to the Italian/English interface, documentation, diagnostics and installer. The author confirmed successful Windows 11 operation. Both setup and portable archives are unsigned. Source code is distributed under GNU AGPL v3. See the [English manual](README_EN.md) and [release downloads](https://github.com/petrus1982/PDFPulito/releases/tag/v1.2.0).

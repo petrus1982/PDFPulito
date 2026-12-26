@@ -1,6 +1,6 @@
 # PDFPulito 1.2.0 — Manuale italiano
 Software desktop gratuito per la pulizia, il restauro, l'organizzazione, l'ottimizzazione e la preparazione alla stampa offline dei PDF.
-Progetto gratuito e open source di Pietro Morena — licenza GNU AGPL v3. Questa build definitiva non pubblicata è bilingue. [English manual](README_EN.md).
+Progetto gratuito e open source di Pietro Morena — licenza GNU AGPL v3. Questa versione stabile 1.2.0 pubblicata è bilingue. [English manual](README_EN.md).
 
 ## Windows 10/11 a 64 bit
 **Portable:** estrai tutto lo ZIP, poi avvia PDFPulito.exe nella cartella estratta. Mantieni intatta la cartella python e i file del programma. Non è richiesta una precedente installazione di Python o una connessione a Internet. Per la diagnostica è incluso Diagnostica_PDFPulito.bat.
@@ -20,7 +20,7 @@ Consulta [RC_NOTES.md](RC_NOTES.md) e GUIDA_RAPIDA.txt per temi, sessioni, antep
 - Tradotti menu, pulsanti, schede, finestre, opzioni a scelta, didascalie, progressi, messaggi di convalida prodotti da PDFPulito, guida e diagnostica. I messaggi di librerie di terze parti e le finestre native di Windows possono usare la lingua del sistema. I dati dei documenti non vengono tradotti.
 - Formato dei profili JSON e codici interni delle opzioni invariati. In inglese i campi intervallo accettano all/none; anche tutte/nessuna rimangono validi. Lingua dell'interfaccia e OCR sono indipendenti.
 - Guide rapide separate: GUIDA_RAPIDA.txt e GUIDA_RAPIDA_EN.txt; manuale italiano qui e [English manual](README_EN.md). Setup bilingue e avviatore con messaggi di emergenza bilingui. Nessun servizio online o costo introdotto.
-- La 1.0.0 RC 1 è stata pubblicata su GitHub e SourceForge e collaudata su Windows 11 dall’autore. La 1.1.0 è la release stabile pubblicata; la 1.2.0 non è ancora pubblicata. Gli eseguibili rimangono senza firma Authenticode.
+- La 1.0.0 RC 1 è stata pubblicata su GitHub e SourceForge e collaudata su Windows 11 dall’autore. La 1.2.0 è la release stabile pubblicata e collaudata dall’autore; le versioni precedenti restano disponibili. Gli eseguibili rimangono senza firma Authenticode.
 
 ## Novità della 1.0.0 — consolidamento
 
