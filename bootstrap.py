@@ -15,7 +15,7 @@ try:
 except Exception:
     details=traceback.format_exc()
     try:
-        log=Path(os.environ.get("TEMP",str(root)))/"PDFPulito-dev-avvio.log"
+        log=Path(os.environ.get("TEMP",str(root)))/"PDFPulito-avvio.log"
         log.write_text(details,encoding="utf-8")
     except OSError: log=None
     if sys.platform=="win32":
