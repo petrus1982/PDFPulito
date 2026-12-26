@@ -1,26 +1,26 @@
-# PDFPulito 1.2.0 RC 1 — Manuale italiano
+# PDFPulito 1.2.0 — Manuale italiano
 Software desktop gratuito per la pulizia, il restauro, l'organizzazione, l'ottimizzazione e la preparazione alla stampa offline dei PDF.
-Progetto gratuito e open source di Pietro Morena — licenza GNU AGPL v3. Questa release candidate non pubblicata è bilingue. [English manual](README_EN.md).
+Progetto gratuito e open source di Pietro Morena — licenza GNU AGPL v3. Questa build definitiva non pubblicata è bilingue. [English manual](README_EN.md).
 
 ## Windows 10/11 a 64 bit
 **Portable:** estrai tutto lo ZIP, poi avvia PDFPulito.exe nella cartella estratta. Mantieni intatta la cartella python e i file del programma. Non è richiesta una precedente installazione di Python o una connessione a Internet. Per la diagnostica è incluso Diagnostica_PDFPulito.bat.
 
-**Installabile:** avvia il file Setup.exe. Installa per il solo utente corrente in %LOCALAPPDATA%\Programs\PDFPulito-dev, crea il collegamento nel menu Start e consente di aggiungere il collegamento sul desktop. Puoi disinstallarlo dalle impostazioni di Windows. Non salva automaticamente i documenti nella cartella di programma.
+**Installabile:** avvia il file Setup.exe. Installa per il solo utente corrente in %LOCALAPPDATA%\Programs\PDFPulito, crea il collegamento nel menu Start e consente di aggiungere il collegamento sul desktop. Puoi disinstallarlo dalle impostazioni di Windows. Non salva automaticamente i documenti nella cartella di programma.
 
 Gli eseguibili non sono ancora firmati: Windows potrebbe mostrare un avviso SmartScreen. Verifica nome, somma SHA-256 e origine del pacchetto; non aggirare blocchi di sicurezza aziendali. L'ambiente Python 3.12.16 e le dipendenze Windows x64 sono inclusi; OCR opzionale integrato: italiano e inglese inclusi, senza installare Tesseract separatamente.
 
-## Novità 1.2.0 RC 1 — Studio
+## Novità 1.2.0 — Studio
 
-Consulta [RC_NOTES.md](RC_NOTES.md) e GUIDA_RAPIDA.txt per temi, sessioni, anteprima, drag & drop, scorciatoie, suggerimenti di qualità, stima delle dimensioni e OCR migliorato. La RC mantiene l'identità delle anteprime per non interferire con 1.1.0; chiudi la vecchia anteprima prima di installare. I capitoli seguenti documentano anche gli strumenti delle versioni precedenti.
+Consulta [RC_NOTES.md](RC_NOTES.md) e GUIDA_RAPIDA.txt per temi, sessioni, anteprima, drag & drop, scorciatoie, suggerimenti di qualità, stima delle dimensioni e OCR migliorato. La build usa l'identità stabile 1.1.0. Chiudi tutte le istanze prima di installare, salva sessioni/profili e copia le preferenze. La cartella PDFPulito-dev resta intatta; nessuna fusione automatica. I capitoli seguenti documentano anche gli strumenti delle versioni precedenti.
 
 ## Novità della 1.1.0 — interfaccia Italiano/English
 
-- **Lingua / Language** nella barra superiore: seleziona Sistema (automatico), Italiano o English. In automatico si usa la lingua dell’interfaccia Windows: italiano per Windows in italiano, inglese negli altri casi. In Linux si usa la locale. La preferenza è salvata nel profilo utente, in `%APPDATA%\PDFPulito-dev\preferences.json` su Windows e in `$XDG_CONFIG_HOME/PDFPulito-dev/preferences.json` (o ~/.config) su Linux.
+- **Lingua / Language** nella barra superiore: seleziona Sistema (automatico), Italiano o English. In automatico si usa la lingua dell’interfaccia Windows: italiano per Windows in italiano, inglese negli altri casi. In Linux si usa la locale. La preferenza è salvata nel profilo utente, in `%APPDATA%\PDFPulito\preferences.json` su Windows e in `$XDG_CONFIG_HOME/PDFPulito/preferences.json` (o ~/.config) su Linux.
 - La nuova lingua può essere applicata subito, riavviando la sola interfaccia dopo conferma: coda e impostazioni non salvate vengono azzerate, mentre i file e i profili non vengono modificati. È anche possibile applicarla al prossimo avvio. Il cambio è disabilitato durante elaborazione o anteprima.
 - Tradotti menu, pulsanti, schede, finestre, opzioni a scelta, didascalie, progressi, messaggi di convalida prodotti da PDFPulito, guida e diagnostica. I messaggi di librerie di terze parti e le finestre native di Windows possono usare la lingua del sistema. I dati dei documenti non vengono tradotti.
 - Formato dei profili JSON e codici interni delle opzioni invariati. In inglese i campi intervallo accettano all/none; anche tutte/nessuna rimangono validi. Lingua dell'interfaccia e OCR sono indipendenti.
 - Guide rapide separate: GUIDA_RAPIDA.txt e GUIDA_RAPIDA_EN.txt; manuale italiano qui e [English manual](README_EN.md). Setup bilingue e avviatore con messaggi di emergenza bilingui. Nessun servizio online o costo introdotto.
-- La 1.0.0 RC 1 è stata pubblicata su GitHub e SourceForge e collaudata su Windows 11 dall’autore. La 1.1.0 non sostituisce la release pubblicata finché non sarà collaudata su Windows. Gli eseguibili rimangono senza firma Authenticode.
+- La 1.0.0 RC 1 è stata pubblicata su GitHub e SourceForge e collaudata su Windows 11 dall’autore. La 1.1.0 è la release stabile pubblicata; la 1.2.0 non è ancora pubblicata. Gli eseguibili rimangono senza firma Authenticode.
 
 ## Novità della 1.0.0 — consolidamento
 
@@ -277,7 +277,7 @@ Fonte dei modelli: https://github.com/tesseract-ocr/tessdata_fast
 - Il riconoscimento delle pagine digitali è euristico. Le pagine contenenti disegni vettoriali senza testo possono essere rasterizzate. Anche per le pagine copiate senza filtri, le firme digitali, i moduli, i segnalibri, i collegamenti interni, gli allegati, i livelli e i metadati non sono garantiti; le annotazioni rasterizzate possono diventare parte dell'immagine. Non usare il file per sostituire originali firmati o archivi a valore legale.
 - L'anteprima usa risoluzione ridotta e non mostra il livello testuale OCR.
 - L’avviatore e l’installer NSIS della nuova beta sono ricompilati ma non ancora firmati o collaudati su Windows reale.
-- AGPL v3 scelta per rispettare la licenza del motore PyMuPDF. Il codice sorgente è incluso. Le librerie esterne mantengono le proprie licenze (PyMuPDF AGPL, Pillow HPND, NumPy BSD-3-Clause). La release 1.0.0 RC 1 è pubblicata su GitHub e SourceForge; la 1.1.0 è ancora candidata al collaudo.
+- AGPL v3 scelta per rispettare la licenza del motore PyMuPDF. Il codice sorgente è incluso. Le librerie esterne mantengono le proprie licenze (PyMuPDF AGPL, Pillow HPND, NumPy BSD-3-Clause). La release 1.0.0 RC 1 è pubblicata su GitHub e SourceForge; la 1.1.0 è stabile e pubblicata.
 
 ## Riga di comando (facoltativa)
 Con Python e le dipendenze disponibili:
