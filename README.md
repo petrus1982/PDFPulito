@@ -1,5 +1,7 @@
 # PDFPulito
 
+> **1.2.0 — preparazione definitiva non pubblicata / Unpublished final-version preparation.** See [RC_NOTES.md](RC_NOTES.md). Published stable 1.1.0 links below remain unchanged.
+
 **Pulizia, restauro e organizzazione di PDF, completamente offline.**
 
 Progetto open source di Pietro Morena, pensato per Windows 10/11 a 64 bit. Gratuito, senza account e senza invio dei documenti a servizi online.
