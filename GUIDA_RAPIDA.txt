@@ -1,10 +1,10 @@
-PDFPulito 1.2.0-rc.1 • Pietro Morena
-Software gratuito, offline, licenza GNU AGPL v3. Release candidate non pubblicata. La stabile 1.1.0 rimane invariata.
+PDFPulito 1.2.0 • Pietro Morena
+Software gratuito, offline, licenza GNU AGPL v3. Build definitiva non pubblicata. La stabile 1.1.0 rimane invariata.
 
 ## Lingua dell’interfaccia
 Usa Lingua / Language nella barra superiore. Italiano, English o Sistema (automatico); la preferenza viene salvata per l’utente Windows. Il cambio immediato riavvia l’interfaccia e azzera la coda non salvata. La lingua OCR è indipendente.
 
-## Studio: novità della release candidate
+## Studio: novità della versione
 Seleziona Sistema, Chiaro o Scuro. Imposta la scala 100–200% e riavvia: lo spazio disponibile può limitare la scala effettiva. Trascina PDF nella finestra o premi Ctrl+O; la coda non parte da sola.
 Salva sessione crea un nuovo JSON con percorsi locali, profilo, pagine e destinazione; conserva il file in privato. Apri sessione verifica dimensione e data di modifica dei sorgenti. Salva prima di cambiare lingua. Annulla/Ripeti modifica solo il piano pagine, non i PDF già esportati. Ctrl+S salva la sessione, F6/Maiusc+F6 cambia area e Ctrl+PagSu/PagGiù cambia pagina.
 Seleziona una miniatura; usa Analizza qualità per ottenere suggerimenti da confermare e Stima dimensione per un campione di massimo cinque pagine. La stima non è una garanzia. Verifica prima l'anteprima e, dopo l'elaborazione, l'intero risultato.
@@ -46,4 +46,4 @@ L'installer e l'eseguibile non sono firmati. Verifica provenienza e hash SHA-256
 Tutti i dettagli, le limitazioni e gli esempi CLI sono nel README.md incluso. Nessun account o servizio a pagamento è richiesto.
 
 ## Collaudo personale Windows 11
-Usa solo copie di prova, con destinazione separata; prova italiano/inglese, chiaro/scuro, rotazione, OCR, salvataggio sessione, interruzione e ripresa. Verifica che il risultato si apra e sia ricercabile, che gli originali non cambino e che disinstallare la release candidate non tocchi la stabile o i documenti. Se un controllo di sicurezza blocca il file, non aggirarlo: segnala l’errore.
+Usa solo copie di prova, con destinazione separata; prova italiano/inglese, chiaro/scuro, rotazione, OCR, salvataggio sessione, interruzione e ripresa. Verifica che il risultato si apra e sia ricercabile, che gli originali non cambino e che disinstallare la build definitiva non tocchi le preferenze, le anteprime o i documenti. Se un controllo di sicurezza blocca il file, non aggirarlo: segnala l’errore.
