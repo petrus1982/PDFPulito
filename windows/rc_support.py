@@ -1,4 +1,4 @@
-"""Audit the candidate portable, record exact source, and package publication material."""
+"""Audit the final-version portable, record exact source, and package publication material."""
 import hashlib, json, os, shutil, subprocess, sys, zipfile
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[1]
@@ -9,7 +9,7 @@ def sha(p):
 def main(project,out,setup,portable):
     out,setup,portable=map(lambda p:Path(p).resolve(),(out,setup,portable))
     support=out/'rc-support';support.mkdir(exist_ok=True)
-    source=support/f'{project}_RC1_Source.zip'
+    source=support/f'{project}_Final_Source.zip'
     revision=subprocess.check_output(['git','rev-parse','HEAD'],cwd=ROOT,text=True).strip()
     if revision!=os.environ.get('GITHUB_SHA',revision):raise RuntimeError('Source revision mismatch')
     subprocess.run(['git','archive','--format=zip','--prefix='+project+'/', '-o',str(source),revision],cwd=ROOT,check=True)
@@ -55,7 +55,7 @@ def main(project,out,setup,portable):
     for name in guidefiles:shutil.copy2(ROOT/name,support/name)
     (support/'SHA256.txt').write_text(''.join(f'{sha(p)}  {p.name}\n' for p in (setup,portable,source)),encoding='utf-8')
     print((support/'SHA256.txt').read_text(encoding='utf-8'),flush=True)
-    dest=out/(project+'_RC1_Publication_Kit.zip')
+    dest=out/(project+'_Stable_Preparation_Kit.zip')
     with zipfile.ZipFile(dest,'w',compression=zipfile.ZIP_DEFLATED,compresslevel=5) as z:
         for p in sorted(support.rglob('*')):
             if p.is_file():z.write(p,p.relative_to(support).as_posix())
