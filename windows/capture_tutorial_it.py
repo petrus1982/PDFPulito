@@ -41,6 +41,7 @@ def main():
             p=doc.new_page(width=595,height=842);p.insert_text((48,90),"PDFPulito - pagina digitale",fontsize=24)
             p.insert_text((48,150),"Testo digitale preservato.",fontsize=16)
             doc.save(src)
+        with pdf.open(src) as doc: doc[0].get_pixmap(matrix=pdf.Matrix(1,1)).save(out/"10_original_page.png")
         original=digest(src)
         initialize_language("it");product.save_theme("light",100);app=product.App();app.update()
         u=ctypes.windll.user32
@@ -92,7 +93,18 @@ def main():
             frame(app,"03_comparison")
             app.compare_mode.set("Alternata");app.set_compare_mode();app.swap_compare();app.update();frame(app,"04_original")
             app.swap_compare();app.update();frame(app,"05_clean")
-            app.step_page(1);pump(app,lambda:not app.preview_busy);frame(app,"06_blank")
+            app.step_page(1);pump(app,lambda:not app.preview_busy)
+            def walk(w):
+                yield w
+                for c in w.winfo_children():yield from walk(c)
+            app.settings_canvas.yview_moveto(0);app.update()
+            for w in walk(app):
+                try:
+                    if "Rimuovi pagine quasi bianche" in str(w.cget("text")):
+                        offset=w.winfo_rooty()-app.settings_canvas.winfo_rooty()-60
+                        app.settings_canvas.yview_moveto(max(0,offset/app.settings_canvas.bbox("all")[3]));break
+                except Exception:pass
+            app.update();frame(app,"06_blank")
             app.page.set(1);app.start_preview();pump(app,lambda:not app.preview_busy)
             app.settings_canvas.yview_moveto(1);app.directory.set(str(dest));app.update()
             frame(app,"07_destination")
@@ -104,6 +116,7 @@ def main():
                 assert len(doc)==2,len(doc)
                 assert "Testo digitale preservato." in doc[1].get_text(),doc[1].get_text()
                 doc[0].get_pixmap(matrix=pdf.Matrix(1,1)).save(out/"08_result_page.png")
+                doc[1].get_pixmap(matrix=pdf.Matrix(1,1)).save(out/"11_digital_page.png")
                 pages=len(doc)
             frame(app,"09_done")
             assert not errors,errors
