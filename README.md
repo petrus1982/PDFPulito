@@ -52,6 +52,8 @@ La 1.1.0 ha superato 248 test automatizzati e le verifiche di integrità di tutt
 
 Il codice applicativo è Python. Per i test del sorgente occorrono Python 3.12 a 64 bit, le dipendenze in requirements.txt, Tk e Java 21 (veraPDF). Per dettagli sulla preparazione di installer e portable, consulta [windows/BUILD.md](windows/BUILD.md). I dati OCR, il font e il JAR ufficiale sono contenuti nell'archivio sorgente della build, disponibile tra gli allegati della release; per ricostruire il payload dalla repository vedere [PREPARAZIONE_RELEASE.md](PREPARAZIONE_RELEASE.md). Le licenze e i riferimenti dei rispettivi progetti sono conservati. Il runtime Windows completo è negli asset della release, non nella cronologia Git.
 
+**[Roadmap 2027 / Development roadmap](ROADMAP.md)** — priorità di consolidamento e proposta 1.3.0 / consolidation priorities and proposed 1.3.0.
+
 Prima di aprire una segnalazione leggi [CONTRIBUTING.md](CONTRIBUTING.md). Non pubblicare documenti personali, password o rapporti contenenti dati sensibili. Per sicurezza consulta [SECURITY.md](SECURITY.md).
 
 ## Code signing policy / Politica di firma digitale
