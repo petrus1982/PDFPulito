@@ -10,6 +10,8 @@ Progetto open source di Pietro Morena, pensato per Windows 10/11 a 64 bit. Gratu
 
 **[Pietro Morena Software — Portale ufficiale / Official portal](https://petrus1982.github.io/)** · [Pagina di PDFPulito](https://petrus1982.github.io/progetti/pdfpulito/) · [English project page](https://petrus1982.github.io/en/projects/pdfpulito/)
 
+**[Canale YouTube ufficiale / Official YouTube channel](https://www.youtube.com/@PietroMorenaSoftware)**
+
 > La precedente versione 1.1.0 rimane disponibile nello storico. I pacchetti della 1.2.0 sono stati collaudati personalmente dall’autore il 26 dicembre 2026.
 
 ![Interfaccia Studio 1.2.0 — tema chiaro](https://petrus1982.github.io/assets/pdfpulito-1.2.0-it-light.png)
